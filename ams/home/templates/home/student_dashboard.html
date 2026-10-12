@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>My Dashboard - KU Aspire</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary:   '#ec5b13',
+                        'ku-dark': '#1a2e26',
+                        'ku-blue': '#1e1e8a',
+                    },
+                    fontFamily: { sans: ['Public Sans','sans-serif'] },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family:'Public Sans',sans-serif; background:#f1f5f9; }
+        .material-symbols-outlined {
+            font-family:'Material Symbols Outlined';
+            font-weight:normal; font-style:normal; font-size:20px; line-height:1;
+            letter-spacing:normal; text-transform:none; display:inline-block;
+            white-space:nowrap; direction:ltr;
+            -webkit-font-feature-settings:'liga'; font-feature-settings:'liga';
+            -webkit-font-smoothing:antialiased;
+            font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+            pointer-events:none; user-select:none; vertical-align:middle;
+        }
+        .card { transition: transform .2s, box-shadow .2s; }
+        .card:hover { transform:translateY(-2px); box-shadow:0 10px 25px -5px rgba(0,0,0,.1); }
+
+        /* ── Donut wrapper: sized explicitly so canvas + label align perfectly ── */
+        .donut-wrap {
+            position: relative;
+            width: 192px;   /* matches w-48 = 12rem = 192px */
+            height: 192px;
+            flex-shrink: 0;
+        }
+        .donut-wrap canvas {
+            display: block;
+            width: 192px !important;
+            height: 192px !important;
+        }
+        .prog-bar  { height:8px; border-radius:999px; background:#e2e8f0; overflow:hidden; }
+        .prog-fill { height:100%; border-radius:999px; transition:width .6s ease; }
+        .pill-green  { background:#dcfce7; color:#16a34a; }
+        .pill-yellow { background:#fef9c3; color:#92400e; }
+        .pill-red    { background:#fee2e2; color:#dc2626; }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+<!-- ══════ NAVBAR ══════ -->
+<header class="bg-ku-dark text-white px-4 md:px-10 py-4 shadow-md sticky top-0 z-50">
+    <div class="w-full flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="bg-primary p-1.5 rounded-lg">
+                <span class="material-symbols-outlined text-white" style="font-size:24px;">school</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight leading-none">KU Aspire</h1>
+                <p class="text-[10px] uppercase tracking-widest text-primary/80 font-bold">Student Portal</p>
+            </div>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-8">
+            <a href="{% url 'student_dashboard' %}"
+               class="text-sm font-medium text-primary border-b-2 border-primary pb-0.5">My Dashboard</a>
+            <a href="{% url 'student_attendance_history' %}"
+               class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Attendance</a>
+            <a href="#subjects"
+               class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Subjects</a>
+            <a href="#activity"
+               class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Activity</a>
+        </nav>
+
+        <div class="flex items-center gap-4">
+            <button class="p-2 hover:bg-white/10 rounded-full transition-colors relative">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+            <div class="h-8 w-px bg-white/20"></div>
+            <div class="text-right hidden sm:block">
+                <p class="text-xs font-semibold">{{ request.user.get_full_name|default:request.user.username }}</p>
+                <p class="text-[10px] text-white/60">Student</p>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
+                {{ request.user.username|slice:":2"|upper }}
+            </div>
+            <a href="{% url 'logout' %}"
+               class="hidden md:flex items-center gap-1 text-xs text-white/60 hover:text-red-400 transition-colors">
+                <span class="material-symbols-outlined" style="font-size:16px;">logout</span> Logout
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- ══════ MAIN ══════ -->
+<main class="flex-1 w-full px-4 md:px-10 py-8 space-y-8">
+
+    {% if not student %}
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-6 flex items-start gap-4">
+        <span class="material-symbols-outlined text-amber-500 mt-0.5" style="font-size:28px;">warning</span>
+        <div>
+            <p class="font-bold text-amber-800">No student profile linked to your account.</p>
+            <p class="text-sm text-amber-700 mt-1">
+                Your login (<strong>{{ request.user.username }}</strong>) is not connected to any student record yet.
+                Please contact your administrator to link your account.
+            </p>
+        </div>
+    </div>
+    {% else %}
+
+    <!-- ── WELCOME BANNER ── -->
+    <div class="bg-gradient-to-r from-ku-dark to-ku-blue rounded-2xl p-6 md:p-8 text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-72 h-72 bg-primary/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <p class="text-white/60 text-sm font-medium">Good day,</p>
+                <h2 class="text-2xl md:text-3xl font-extrabold mt-0.5">{{ student.name }}</h2>
+                <div class="flex flex-wrap gap-3 mt-3">
+                    <span class="inline-flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full text-xs font-semibold">
+                        <span class="material-symbols-outlined" style="font-size:13px;">school</span>
+                        {{ student.stream.name|default:"—" }}
+                    </span>
+                    <span class="inline-flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full text-xs font-semibold">
+                        <span class="material-symbols-outlined" style="font-size:13px;">layers</span>
+                        Semester {{ student.semester|default:"—" }}
+                    </span>
+                    <span class="inline-flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full text-xs font-semibold">
+                        <span class="material-symbols-outlined" style="font-size:13px;">badge</span>
+                        {{ student.student_id }}
+                    </span>
+                    <span class="inline-flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full text-xs font-semibold">
+                        <span class="material-symbols-outlined" style="font-size:13px;">groups</span>
+                        {{ student.batch.name|default:"—" }}
+                    </span>
+                </div>
+            </div>
+            <a href="{% url 'student_attendance_history' %}"
+               class="flex flex-col items-center bg-white/10 hover:bg-white/20 rounded-2xl px-8 py-5
+                      min-w-[160px] text-center shrink-0 transition-colors group">
+                <p class="text-white/60 text-xs font-bold uppercase tracking-widest">Overall Attendance</p>
+                <p class="text-5xl font-extrabold mt-1
+                    {% if overall_pct >= 75 %}text-green-300
+                    {% elif overall_pct >= 60 %}text-yellow-300
+                    {% else %}text-red-400{% endif %}">
+                    {{ overall_pct }}%
+                </p>
+                <p class="text-white/50 text-xs mt-1">{{ overall_present }} / {{ overall_total }} classes</p>
+                {% if overall_pct < 75 %}
+                <p class="mt-2 text-[10px] bg-red-500/20 text-red-300 px-2 py-0.5 rounded-full font-bold">
+                    ⚠ Below 75%
+                </p>
+                {% endif %}
+                <p class="mt-3 text-[11px] text-white/40 group-hover:text-white/70 transition-colors flex items-center gap-1">
+                    <span class="material-symbols-outlined" style="font-size:13px;">open_in_new</span>
+                    View full history
+                </p>
+            </a>
+        </div>
+    </div>
+
+    <!-- ── KPI STRIP ── -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="attendance">
+
+        <div class="card bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Total Classes</span>
+                <div class="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                    <span class="material-symbols-outlined" style="font-size:20px;">calendar_month</span>
+                </div>
+            </div>
+            <div class="text-3xl font-extrabold text-slate-800">{{ overall_total }}</div>
+            <p class="text-xs text-slate-400 mt-1">Recorded this semester</p>
+        </div>
+
+        <div class="card bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Present</span>
+                <div class="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center text-green-600">
+                    <span class="material-symbols-outlined" style="font-size:20px;">check_circle</span>
+                </div>
+            </div>
+            <div class="text-3xl font-extrabold text-green-600">{{ overall_present }}</div>
+            <p class="text-xs text-slate-400 mt-1">Days attended</p>
+        </div>
+
+        <div class="card bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Absent</span>
+                <div class="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center text-red-500">
+                    <span class="material-symbols-outlined" style="font-size:20px;">cancel</span>
+                </div>
+            </div>
+            <div class="text-3xl font-extrabold text-red-500">{{ overall_total|add:"-"|add:overall_present }}</div>
+            <p class="text-xs text-slate-400 mt-1">Days missed</p>
+        </div>
+
+        <div class="card bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Subjects</span>
+                <div class="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
+                    <span class="material-symbols-outlined" style="font-size:20px;">menu_book</span>
+                </div>
+            </div>
+            <div class="text-3xl font-extrabold text-slate-800">{{ subject_stats|length }}</div>
+            <p class="text-xs text-slate-400 mt-1">Enrolled subjects</p>
+        </div>
+
+    </div>
+
+    <!-- Quick link to attendance history -->
+    <div class="bg-orange-50 border border-orange-100 rounded-xl px-5 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary" style="font-size:24px;">history</span>
+            <div>
+                <p class="font-bold text-orange-900 text-sm">Want to see which days you were absent?</p>
+                <p class="text-xs text-orange-700 mt-0.5">Your full day-by-day attendance history with subject details is one click away.</p>
+            </div>
+        </div>
+        <a href="{% url 'student_attendance_history' %}"
+           class="shrink-0 inline-flex items-center gap-2 bg-primary text-white font-semibold text-sm
+                  px-4 py-2.5 rounded-xl hover:bg-orange-600 transition-colors whitespace-nowrap">
+            <span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span>
+            View History
+        </a>
+    </div>
+
+    <!-- ── CHART + SUBJECT CARDS ── -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+        <!-- Donut chart card -->
+        <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6 flex flex-col items-center justify-center">
+            <h3 class="font-bold text-slate-800 mb-6 self-start">Attendance Overview</h3>
+
+            <!-- Canvas only — label drawn by Chart.js plugin, no HTML overlay -->
+            <div class="donut-wrap">
+                <canvas id="donutChart" width="192" height="192"></canvas>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex gap-6 mt-6 text-xs font-semibold">
+                <span class="flex items-center gap-1.5 text-green-600">
+                    <span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span> Present
+                </span>
+                <span class="flex items-center gap-1.5 text-red-500">
+                    <span class="w-3 h-3 rounded-full bg-red-400 inline-block"></span> Absent
+                </span>
+            </div>
+
+            <!-- Status message -->
+            <div class="mt-5 w-full text-center">
+                {% if overall_pct >= 75 %}
+                <div class="bg-green-50 border border-green-100 rounded-xl p-3">
+                    <p class="text-green-700 text-xs font-bold">✓ Great! You meet the 75% requirement.</p>
+                </div>
+                {% elif overall_pct >= 60 %}
+                <div class="bg-yellow-50 border border-yellow-100 rounded-xl p-3">
+                    <p class="text-yellow-700 text-xs font-bold">⚠ Warning! Attendance is below 75%.</p>
+                    <p class="text-yellow-600 text-xs mt-1">Attend upcoming classes consistently.</p>
+                </div>
+                {% else %}
+                <div class="bg-red-50 border border-red-100 rounded-xl p-3">
+                    <p class="text-red-700 text-xs font-bold">✗ Critical! Attendance is very low.</p>
+                    <p class="text-red-600 text-xs mt-1">Contact your batch coordinator immediately.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Per-subject breakdown -->
+        <div class="xl:col-span-2 bg-white rounded-xl border border-slate-100 shadow-sm p-6" id="subjects">
+            <h3 class="font-bold text-slate-800 mb-5">Subject-wise Attendance</h3>
+
+            {% if subject_stats %}
+            <div class="space-y-4">
+                {% for s in subject_stats %}
+                <div class="p-4 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors">
+                    <div class="flex items-start justify-between gap-4 mb-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-ku-blue/10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-ku-blue" style="font-size:18px;">book</span>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-800 text-sm truncate">{{ s.subject.subject_name }}</p>
+                                <p class="text-[11px] text-slate-400 font-mono">{{ s.subject.subject_code }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="text-xs text-slate-500 font-medium whitespace-nowrap">
+                                {{ s.present }}/{{ s.total }}
+                            </span>
+                            <span class="text-sm font-extrabold px-2.5 py-1 rounded-full
+                                {% if s.pct >= 75 %}pill-green
+                                {% elif s.pct >= 60 %}pill-yellow
+                                {% else %}pill-red{% endif %}">
+                                {{ s.pct }}%
+                            </span>
+                            <a href="{% url 'student_attendance_history' %}?subject={{ s.subject.id }}"
+                               class="text-slate-300 hover:text-primary transition-colors"
+                               title="View history for {{ s.subject.subject_name }}">
+                                <span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="prog-bar mt-2">
+                        <div class="prog-fill"
+                            style="width:{{ s.pct }}%;
+                                   background:{% if s.pct >= 75 %}#22c55e{% elif s.pct >= 60 %}#eab308{% else %}#ef4444{% endif %}">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center justify-center py-14 text-center text-slate-400">
+                <span class="material-symbols-outlined" style="font-size:40px;">menu_book</span>
+                <p class="mt-2 font-semibold text-sm">No subjects found for your current semester.</p>
+                <p class="text-xs mt-1">Subjects are assigned by your coordinator.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- ── RECENT ACTIVITY ── -->
+    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6" id="activity">
+        <div class="flex items-center justify-between mb-5">
+            <h3 class="font-bold text-slate-800">Recent Attendance Activity</h3>
+            <a href="{% url 'student_attendance_history' %}"
+               class="text-xs text-primary font-semibold hover:underline flex items-center gap-1">
+                View all
+                <span class="material-symbols-outlined" style="font-size:14px;">arrow_forward</span>
+            </a>
+        </div>
+
+        {% if recent_attendance %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200">
+                        <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">#</th>
+                        <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">Date</th>
+                        <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">Subject</th>
+                        <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">Code</th>
+                        <th class="text-center text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for att in recent_attendance %}
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-4 py-3 text-slate-400 text-xs">{{ forloop.counter }}</td>
+                        <td class="px-4 py-3 font-medium text-slate-700 whitespace-nowrap">
+                            {{ att.date|date:"M d, Y" }}
+                            <span class="text-[10px] text-slate-400 ml-1">{{ att.date|date:"D" }}</span>
+                        </td>
+                        <td class="px-4 py-3 font-semibold text-slate-800">{{ att.subject.subject_name }}</td>
+                        <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ att.subject.subject_code }}</td>
+                        <td class="px-4 py-3 text-center">
+                            {% if att.status == 'Present' %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold pill-green">
+                                <span class="material-symbols-outlined" style="font-size:12px;">check_circle</span>
+                                Present
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold pill-red">
+                                <span class="material-symbols-outlined" style="font-size:12px;">cancel</span>
+                                Absent
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="flex flex-col items-center justify-center py-14 text-center text-slate-400">
+            <span class="material-symbols-outlined" style="font-size:40px;">event_busy</span>
+            <p class="mt-2 font-semibold text-sm">No attendance records yet.</p>
+            <p class="text-xs mt-1">Records will appear here once your teacher marks attendance.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ── STUDENT INFO CARD ── -->
+    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+        <h3 class="font-bold text-slate-800 mb-5">My Profile</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+            <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Full Name</span>
+                <span class="font-semibold text-slate-800 text-sm">{{ student.name }}</span>
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Student ID</span>
+                <span class="font-mono font-semibold text-slate-700 text-sm">{{ student.student_id }}</span>
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Stream</span>
+                <span class="font-semibold text-slate-800 text-sm">{{ student.stream.name|default:"—" }}</span>
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Batch</span>
+                <span class="font-semibold text-slate-800 text-sm">{{ student.batch.name|default:"—" }}</span>
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Semester</span>
+                <span class="font-semibold text-slate-800 text-sm">Semester {{ student.semester|default:"—" }}</span>
+            </div>
+            {% if student.contact_no %}
+            <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Contact</span>
+                <span class="font-semibold text-slate-700 text-sm">{{ student.contact_no }}</span>
+            </div>
+            {% endif %}
+            {% if student.email %}
+            <div class="flex flex-col gap-1 col-span-2">
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Email</span>
+                <span class="font-semibold text-slate-700 text-sm">{{ student.email }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% endif %}{# end student check #}
+</main>
+
+<!-- ══════ FOOTER ══════ -->
+<footer class="bg-ku-dark text-slate-400 py-6 px-4 md:px-10 border-t border-white/5">
+    <div class="w-full flex flex-col md:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="bg-white/10 p-1.5 rounded-lg">
+                <span class="material-symbols-outlined text-primary" style="font-size:18px;">school</span>
+            </div>
+            <span class="text-white font-bold text-sm">KU Aspire</span>
+        </div>
+        <p class="text-xs">Student Attendance Portal</p>
+        <p class="text-[10px] uppercase tracking-wider">© 2026 KU Aspire. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script>
+(function () {
+    const present    = {{ overall_present|default:0 }};
+    const total      = {{ overall_total|default:0 }};
+    const absent     = Math.max(0, total - present);
+    const pct        = {{ overall_pct|default:0 }};
+
+    const canvas = document.getElementById('donutChart');
+    if (!canvas) return;
+
+    /* Chart.js centre-text plugin — drawn on the canvas itself,
+       no HTML overlay needed, so zero overlap risk */
+    const centreTextPlugin = {
+        id: 'centreText',
+        afterDraw(chart) {
+            const { ctx, chartArea: { top, bottom, left, right } } = chart;
+            const cx = (left + right) / 2;
+            const cy = (top + bottom) / 2;
+
+            ctx.save();
+
+            // Percentage
+            ctx.font = 'extrabold 28px "Public Sans", sans-serif';
+            ctx.fontWeight = '800';
+            ctx.fillStyle = pct >= 75 ? '#16a34a' : pct >= 60 ? '#ca8a04' : '#dc2626';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(pct + '%', cx, cy - 9);
+
+            // "Overall" label
+            ctx.font = '500 11px "Public Sans", sans-serif';
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('Overall', cx, cy + 14);
+
+            ctx.restore();
+        }
+    };
+
+    new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        plugins: [centreTextPlugin],
+        data: {
+            labels: ['Present', 'Absent'],
+            datasets: [{
+                data: [present, absent > 0 ? absent : 0.001],
+                backgroundColor: ['#22c55e', '#f87171'],
+                borderWidth: 0,
+                hoverOffset: 6,
+            }]
+        },
+        options: {
+            cutout: '72%',
+            responsive: false,
+            animation: { duration: 700, easing: 'easeInOutQuart' },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ` ${ctx.label}: ${ctx.parsed} class${ctx.parsed !== 1 ? 'es' : ''}`
+                    }
+                }
+            }
+        }
+    });
+})();
+</script>
+</body>
+</html>

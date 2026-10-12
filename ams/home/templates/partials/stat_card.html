@@ -1,0 +1,28 @@
+<div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition">
+    <div class="flex justify-between items-start mb-4">
+        <div>
+            <p class="text-gray-500 text-sm font-medium">{{ title }}</p>
+            <h3 class="text-3xl font-bold text-gray-800 mt-1">{{ val }}</h3>
+        </div>
+        {% if color == "blue" %}
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <i data-lucide="{{ icon }}" class="w-6 h-6 text-blue-600"></i>
+            </div>
+        {% elif color == "purple" %}
+            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                <i data-lucide="{{ icon }}" class="w-6 h-6 text-purple-600"></i>
+            </div>
+        {% elif color == "green" %}
+            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                <i data-lucide="{{ icon }}" class="w-6 h-6 text-green-600"></i>
+            </div>
+        {% elif color == "orange" %}
+            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                <i data-lucide="{{ icon }}" class="w-6 h-6 text-orange-600"></i>
+            </div>
+        {% endif %}
+    </div>
+    <p class="text-sm {% if trend|stringformat:'s' != '-' %}text-green-600{% else %}text-red-600{% endif %}">
+        {{ trend }} from last week
+    </p>
+</div>

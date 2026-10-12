@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>KU Aspire - Login</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary:   '#ec5b13',
+                        'ku-dark': '#1a2e26',
+                        'ku-blue': '#1e1e8a',
+                    },
+                    fontFamily: { sans: ['Public Sans','sans-serif'] },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family:'Public Sans',sans-serif; }
+        .material-symbols-outlined {
+            font-family:'Material Symbols Outlined';
+            font-weight:normal; font-style:normal; font-size:20px; line-height:1;
+            letter-spacing:normal; text-transform:none; display:inline-block;
+            white-space:nowrap; direction:ltr;
+            -webkit-font-feature-settings:'liga'; font-feature-settings:'liga';
+            -webkit-font-smoothing:antialiased;
+            font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+            pointer-events:none; user-select:none; vertical-align:middle;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col bg-slate-100">
+
+<!-- ══════ NAVBAR (matches all other pages) ══════ -->
+<header class="bg-ku-dark text-white px-4 md:px-10 py-4 shadow-md sticky top-0 z-50">
+    <div class="w-full flex items-center justify-between">
+
+        <!-- Logo -->
+        <div class="flex items-center gap-3">
+            <div class="bg-primary p-1.5 rounded-lg flex items-center justify-center">
+                <span class="material-symbols-outlined text-white" style="font-size:24px;">school</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight leading-none">KU Aspire</h1>
+                <p class="text-[10px] uppercase tracking-widest text-primary/80 font-bold">Attendance Management</p>
+            </div>
+        </div>
+
+        <!-- Nav links -->
+        <nav class="hidden md:flex items-center gap-8">
+            <a href="/" class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Home</a>
+            <a href="#" class="text-sm font-medium text-white/80 hover:text-primary transition-colors">About</a>
+            <a href="#" class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Support</a>
+        </nav>
+
+        <!-- Right -->
+        <a href="mailto:admin@kuaspire.edu"
+           class="bg-primary hover:bg-orange-600 text-white px-5 py-2 rounded-lg text-sm font-bold transition-all shadow-md">
+            Contact Admin
+        </a>
+    </div>
+</header>
+
+<!-- ══════ MAIN ══════ -->
+<main class="flex-1 flex items-center justify-center p-6">
+    <div class="w-full max-w-md">
+
+        <!-- Login card -->
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+
+            <!-- ── Tab Header ── -->
+            <!-- Each tab is ONLY active when role exactly matches its own role -->
+            <div class="flex border-b border-slate-100">
+
+                <!-- Teacher tab — active ONLY when role == 'Teacher' -->
+                <a href="/login/teacher/"
+                   class="flex-1 py-4 text-sm font-bold text-center border-b-2 transition-colors
+                          {% if role == 'Teacher' %}
+                              border-primary text-primary bg-primary/5
+                          {% else %}
+                              border-transparent text-slate-400 hover:text-slate-700
+                          {% endif %}">
+                    Teacher
+                </a>
+
+                <!-- Student tab — active ONLY when role == 'Student' -->
+                <a href="/login/student/"
+                   class="flex-1 py-4 text-sm font-bold text-center border-b-2 transition-colors
+                          {% if role == 'Student' %}
+                              border-primary text-primary bg-primary/5
+                          {% else %}
+                              border-transparent text-slate-400 hover:text-slate-700
+                          {% endif %}">
+                    Student
+                </a>
+
+                <!-- Admin tab — active ONLY when role == 'Admin' -->
+                <a href="/login/admin/"
+                   class="flex-1 py-4 text-sm font-bold text-center border-b-2 transition-colors
+                          {% if role == 'Admin' %}
+                              border-primary text-primary bg-primary/5
+                          {% else %}
+                              border-transparent text-slate-400 hover:text-slate-700
+                          {% endif %}">
+                    Admin
+                </a>
+
+            </div>
+
+            <!-- ── Form body ── -->
+            <div class="p-8">
+
+                <!-- Heading -->
+                <div class="text-center mb-8">
+                    <!-- Role icon -->
+                    <div class="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center
+                        {% if role == 'Student' %}bg-orange-50 text-primary
+                        {% elif role == 'Admin' %}bg-ku-dark text-white
+                        {% else %}bg-blue-50 text-ku-blue{% endif %}">
+                        <span class="material-symbols-outlined" style="font-size:28px;">
+                            {% if role == 'Student' %}school
+                            {% elif role == 'Admin' %}admin_panel_settings
+                            {% else %}menu_book{% endif %}
+                        </span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">Welcome Back</h2>
+                    <p class="text-slate-500 text-sm mt-1">
+                        Sign in as <strong>{{ role|default:"Teacher" }}</strong>
+                    </p>
+                </div>
+
+                <!-- Error messages -->
+                {% if form.non_field_errors %}
+                <div class="mb-5 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-red-500" style="font-size:18px;">error</span>
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <form method="POST" class="space-y-5">
+                    {% csrf_token %}
+
+                    <!-- Username -->
+                    <div class="space-y-1.5">
+                        <label class="text-sm font-bold text-slate-700">
+                            {{ role|default:"Teacher" }} Username
+                        </label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" style="font-size:18px;">badge</span>
+                            <input name="username" type="text" required autocomplete="username"
+                                placeholder="Enter your username"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50
+                                       text-slate-900 placeholder:text-slate-400 text-sm
+                                       focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="space-y-1.5">
+                        <label class="text-sm font-bold text-slate-700">Password</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" style="font-size:18px;">lock</span>
+                            <input id="password" name="password" type="password" required autocomplete="current-password"
+                                placeholder="••••••••"
+                                class="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-200 bg-slate-50
+                                       text-slate-900 placeholder:text-slate-400 text-sm
+                                       focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
+                            <button type="button" onclick="togglePassword()"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                                <span id="eye-icon" class="material-symbols-outlined" style="font-size:20px;">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Remember me + Forgot -->
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-600">
+                            <input type="checkbox" class="rounded border-slate-300 text-primary focus:ring-primary"/>
+                            Remember me
+                        </label>
+                        <a href="#" class="text-sm font-bold text-primary hover:text-orange-600 transition-colors">
+                            Forgot Password?
+                        </a>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit"
+                        class="w-full bg-primary hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl
+                               transition-all shadow-lg shadow-primary/30 flex items-center justify-center gap-2 group">
+                        Sign In
+                        <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform" style="font-size:20px;">arrow_forward</span>
+                    </button>
+                </form>
+
+                <!-- Footer -->
+                <p class="mt-6 text-center text-sm text-slate-500">
+                    Don't have an account?
+                    <a href="#" class="font-bold text-ku-dark hover:text-primary transition-colors">
+                        Contact Administrator
+                    </a>
+                </p>
+
+            </div>
+        </div>
+
+        <!-- Decorative icons -->
+        <div class="mt-6 flex justify-center gap-5 opacity-20">
+            <span class="material-symbols-outlined" style="font-size:36px; color:#64748b;">verified_user</span>
+            <span class="material-symbols-outlined" style="font-size:36px; color:#64748b;">history_edu</span>
+            <span class="material-symbols-outlined" style="font-size:36px; color:#64748b;">analytics</span>
+        </div>
+
+    </div>
+</main>
+
+<!-- ══════ FOOTER ══════ -->
+<footer class="bg-ku-dark text-slate-400 py-5 px-4 md:px-10 border-t border-white/5">
+    <div class="w-full flex flex-col md:flex-row items-center justify-between gap-3">
+        <p class="text-xs">© 2026 KU Aspire Attendance Management System. All rights reserved.</p>
+        <div class="flex gap-6">
+            <a href="#" class="text-xs hover:text-primary transition-colors">Privacy Policy</a>
+            <a href="#" class="text-xs hover:text-primary transition-colors">Terms of Service</a>
+            <a href="#" class="text-xs hover:text-primary transition-colors">University Portal</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+function togglePassword() {
+    const input = document.getElementById('password');
+    const icon  = document.getElementById('eye-icon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+    } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+    }
+}
+</script>
+</body>
+</html>

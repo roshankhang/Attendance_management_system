@@ -1,0 +1,42 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div class="app-myprofile module">
+  <h2>👤 My Profile</h2>
+  <div class="module-content">
+    <p><a class="button" href="{% url 'admin:my_profile' %}">Edit your profile / upload photo</a></p>
+  </div>
+</div>
+
+<div class="app-programs module mt-3">
+  <h2>🎓 Programs / Batches</h2>
+  <div class="module-content">
+    <div class="d-flex flex-wrap gap-2">
+      {% for p in admin_allowed_programs %}
+      <a class="button" href="{% url 'program' p.code %}">{{ p.code|upper }}</a>
+      {% endfor %}
+      {% for b in admin_allowed_batches %}
+      <a class="button" href="#">{{ b.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="app-quickadd module mt-3">
+  <h2>➕ Quick add (by program)</h2>
+  <div class="module-content">
+    <ul class="list-unstyled">
+      {% for p in admin_allowed_programs %}
+      <li>
+        <strong>{{ p.name }}</strong>
+        &nbsp;—&nbsp;
+        <a class="button" href="{% url 'admin:home_student_add' %}?program={{ p.pk }}">Add Student</a>
+        <a class="button" href="{% url 'admin:home_routine_add' %}?program={{ p.pk }}">Add Routine</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+{{ block.super }}
+{% endblock %}

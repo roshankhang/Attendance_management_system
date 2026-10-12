@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Edit Student – KU Aspire</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary:   '#ec5b13',
+                        'ku-dark': '#1a2e26',
+                        'ku-blue': '#1e1e8a',
+                    },
+                    fontFamily: { sans: ['Public Sans', 'sans-serif'] },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Public Sans', sans-serif; background: #f1f5f9; }
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal; font-style: normal; font-size: 20px; line-height: 1;
+            letter-spacing: normal; text-transform: none; display: inline-block;
+            white-space: nowrap; direction: ltr;
+            -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            pointer-events: none; user-select: none; vertical-align: middle;
+        }
+        .field-label {
+            display: block;
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #94a3b8;
+            margin-bottom: .35rem;
+        }
+        .field-input {
+            width: 100%;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: .5rem;
+            padding: .625rem .875rem;
+            font-size: .875rem;
+            color: #1e293b;
+            transition: border-color .15s, box-shadow .15s;
+            outline: none;
+        }
+        .field-input:focus {
+            border-color: #ec5b13;
+            box-shadow: 0 0 0 3px rgba(236,91,19,.12);
+        }
+        .field-error { font-size: .75rem; color: #dc2626; margin-top: .3rem; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- ══════ NAVBAR ══════ -->
+<header class="bg-ku-dark text-white px-4 md:px-10 py-4 shadow-md sticky top-0 z-50">
+    <div class="w-full flex items-center justify-between">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+            <div class="bg-primary p-1.5 rounded-lg">
+                <span class="material-symbols-outlined text-white" style="font-size:24px;">school</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight leading-none">KU Aspire</h1>
+                <p class="text-[10px] uppercase tracking-widest text-primary/80 font-bold">Admin Portal</p>
+            </div>
+        </div>
+
+        <!-- Centre nav -->
+        <nav class="hidden md:flex items-center gap-8">
+            <a href="{% url 'unified_dashboard' %}"
+               class="text-sm font-medium text-white/70 hover:text-primary transition-colors">Dashboard</a>
+            <a href="{% url 'manage_students' %}"
+               class="text-sm font-medium text-primary border-b-2 border-primary pb-0.5">Students</a>
+            <a href="{% url 'attendance_select' %}"
+               class="text-sm font-medium text-white/70 hover:text-primary transition-colors">Attendance</a>
+            <a href="{% url 'export_records' %}"
+               class="text-sm font-medium text-white/70 hover:text-primary transition-colors">Export</a>
+        </nav>
+
+        <!-- Right -->
+        <div class="flex items-center gap-4">
+            <button class="p-2 hover:bg-white/10 rounded-full transition-colors relative">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+            <div class="h-8 w-px bg-white/20"></div>
+            <div class="text-right hidden sm:block">
+                <p class="text-xs font-semibold">{{ request.user.get_full_name|default:request.user.username }}</p>
+                <p class="text-[10px] text-white/60">Admin</p>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
+                {{ request.user.username|slice:":2"|upper }}
+            </div>
+            <a href="{% url 'logout' %}"
+               class="hidden md:flex items-center gap-1 text-xs text-white/60 hover:text-red-400 transition-colors">
+                <span class="material-symbols-outlined" style="font-size:16px;">logout</span> Logout
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- ══════ MAIN ══════ -->
+<main class="flex-1 w-full px-4 md:px-10 py-8 space-y-6 max-w-4xl mx-auto">
+
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-sm text-slate-400">
+        <a href="{% url 'unified_dashboard' %}" class="hover:text-primary transition-colors font-medium">Dashboard</a>
+        <span class="material-symbols-outlined" style="font-size:16px;">chevron_right</span>
+        <a href="{% url 'manage_students' %}" class="hover:text-primary transition-colors font-medium">Students</a>
+        <span class="material-symbols-outlined" style="font-size:16px;">chevron_right</span>
+        <span class="text-slate-700 font-semibold">Edit {{ student.name }}</span>
+    </div>
+
+    <!-- Page header -->
+    <div class="flex items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Edit Student</h2>
+            <p class="text-sm text-slate-400 mt-0.5">{{ student.name }} &middot; {{ student.student_id }}</p>
+        </div>
+        <a href="{% url 'manage_students' %}"
+           class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600
+                  bg-white border border-slate-200 rounded-xl px-4 py-2 hover:border-primary hover:text-primary transition-colors">
+            <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
+            Back
+        </a>
+    </div>
+
+    <!-- Form errors summary -->
+    {% if form.errors %}
+    <div class="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
+        <span class="material-symbols-outlined text-red-500 mt-0.5" style="font-size:20px;">error</span>
+        <div>
+            <p class="font-bold text-red-800 text-sm">Please fix the errors below.</p>
+            <ul class="text-xs text-red-700 mt-1 list-disc list-inside space-y-0.5">
+                {% for field in form %}{% for error in field.errors %}
+                <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                {% endfor %}{% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Form card -->
+    <form method="post" enctype="multipart/form-data"
+          class="bg-white rounded-2xl border border-slate-100 shadow-sm p-7 space-y-7">
+        {% csrf_token %}
+
+        <!-- Section: Academic Info -->
+        <div>
+            <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary" style="font-size:16px;">school</span>
+                Academic Information
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div>
+                    <label class="field-label">Program / Stream</label>
+                    {{ form.stream }}
+                    {% for e in form.stream.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label class="field-label">Batch</label>
+                    {{ form.batch }}
+                    {% for e in form.batch.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label class="field-label">Semester</label>
+                    {{ form.semester }}
+                    {% for e in form.semester.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-100"/>
+
+        <!-- Section: Identity -->
+        <div>
+            <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary" style="font-size:16px;">badge</span>
+                Identity
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="field-label">Student ID</label>
+                    {{ form.student_id }}
+                    {% for e in form.student_id.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label class="field-label">Registration Number</label>
+                    {{ form.registration_number }}
+                    {% for e in form.registration_number.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-100"/>
+
+        <!-- Section: Personal Info -->
+        <div>
+            <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary" style="font-size:16px;">person</span>
+                Personal Details
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div>
+                    <label class="field-label">First Name</label>
+                    {{ form.first_name }}
+                    {% for e in form.first_name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label class="field-label">Last Name</label>
+                    {{ form.last_name }}
+                    {% for e in form.last_name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label class="field-label">Date of Birth</label>
+                    {{ form.dob }}
+                    {% for e in form.dob.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-100"/>
+
+        <!-- Section: Contact -->
+        <div>
+            <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary" style="font-size:16px;">contact_phone</span>
+                Contact
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="field-label">Email</label>
+                    {{ form.email }}
+                    {% for e in form.email.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label class="field-label">Contact No.</label>
+                    {{ form.contact_no }}
+                    {% for e in form.contact_no.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-100"/>
+
+        <!-- Section: Photo -->
+        <div>
+            <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary" style="font-size:16px;">photo_camera</span>
+                Photo
+            </h3>
+            <div class="flex items-center gap-5">
+                {% if student.photo %}
+                <img src="{{ student.photo.url }}" alt="Current photo"
+                     class="w-16 h-16 rounded-xl object-cover border-2 border-slate-200"/>
+                {% else %}
+                <div class="w-16 h-16 rounded-xl bg-slate-100 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-slate-400" style="font-size:28px;">person</span>
+                </div>
+                {% endif %}
+                <div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-100 hover:bg-slate-200
+                                  transition-colors text-slate-700 font-semibold text-sm px-4 py-2 rounded-lg">
+                        <span class="material-symbols-outlined" style="font-size:16px;">upload</span>
+                        Change Photo
+                        {{ form.photo }}
+                    </label>
+                    <p class="text-xs text-slate-400 mt-1">JPG, PNG — max 5 MB</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="flex gap-3 pt-2">
+            <button type="submit"
+                    class="inline-flex items-center gap-2 bg-primary text-white font-bold text-sm
+                           px-6 py-3 rounded-xl hover:bg-orange-600 transition-colors shadow-sm">
+                <span class="material-symbols-outlined" style="font-size:18px;">save</span>
+                Save Changes
+            </button>
+            <a href="{% url 'manage_students' %}"
+               class="inline-flex items-center gap-2 bg-slate-100 text-slate-600 font-semibold text-sm
+                      px-6 py-3 rounded-xl hover:bg-slate-200 transition-colors">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</main>
+
+<!-- ══════ FOOTER ══════ -->
+<footer class="bg-ku-dark text-slate-400 py-6 px-4 md:px-10 border-t border-white/5 mt-auto">
+    <div class="w-full flex flex-col md:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="bg-white/10 p-1.5 rounded-lg">
+                <span class="material-symbols-outlined text-primary" style="font-size:18px;">school</span>
+            </div>
+            <span class="text-white font-bold text-sm">KU Aspire</span>
+        </div>
+        <p class="text-xs">Student Attendance Portal</p>
+        <p class="text-[10px] uppercase tracking-wider">© 2026 KU Aspire. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script>
+/* Style all form inputs consistently */
+document.querySelectorAll('input:not([type=file]), select, textarea').forEach(el => {
+    el.classList.add('field-input');
+});
+</script>
+</body>
+</html>

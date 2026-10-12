@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Attendance History – KU Aspire</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary:   '#ec5b13',
+                        'ku-dark': '#1a2e26',
+                        'ku-blue': '#1e1e8a',
+                    },
+                    fontFamily: { sans: ['Public Sans','sans-serif'] },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family:'Public Sans',sans-serif; background:#f1f5f9; }
+        .material-symbols-outlined {
+            font-family:'Material Symbols Outlined';
+            font-weight:normal; font-style:normal; font-size:20px; line-height:1;
+            letter-spacing:normal; text-transform:none; display:inline-block;
+            white-space:nowrap; direction:ltr;
+            -webkit-font-feature-settings:'liga'; font-feature-settings:'liga';
+            -webkit-font-smoothing:antialiased;
+            font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+            pointer-events:none; user-select:none; vertical-align:middle;
+        }
+        .pill-green  { background:#dcfce7; color:#16a34a; }
+        .pill-red    { background:#fee2e2; color:#dc2626; }
+        .pill-yellow { background:#fef9c3; color:#92400e; }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0,1fr));
+            gap: 4px;
+        }
+        .cal-day {
+            aspect-ratio: 1/1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .72rem;
+            font-weight: 600;
+            cursor: default;
+            transition: transform .15s;
+        }
+        .cal-day:hover { transform: scale(1.1); }
+        .cal-present { background: #dcfce7; color: #16a34a; }
+        .cal-absent  { background: #fee2e2; color: #dc2626; }
+        .cal-mixed   { background: #fef9c3; color: #92400e; }
+        .cal-empty   { background: transparent; }
+        .cal-today   { outline: 2px solid #ec5b13; outline-offset: 1px; }
+
+        .day-header { cursor: pointer; user-select: none; }
+        .day-header:hover { background: #f8fafc; }
+        .chevron { transition: transform .2s; }
+        .chevron.open { transform: rotate(180deg); }
+
+        .scroll-thin::-webkit-scrollbar { width: 5px; }
+        .scroll-thin::-webkit-scrollbar-track { background: #f1f5f9; }
+        .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- ══════ NAVBAR ══════ -->
+<header class="bg-ku-dark text-white px-4 md:px-10 py-4 shadow-md sticky top-0 z-50">
+    <div class="w-full flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="bg-primary p-1.5 rounded-lg">
+                <span class="material-symbols-outlined text-white" style="font-size:24px;">school</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight leading-none">KU Aspire</h1>
+                <p class="text-[10px] uppercase tracking-widest text-primary/80 font-bold">Student Portal</p>
+            </div>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-8">
+            <a href="{% url 'student_dashboard' %}"
+               class="text-sm font-medium text-white/70 hover:text-primary transition-colors">My Dashboard</a>
+            <a href="{% url 'student_attendance_history' %}"
+               class="text-sm font-medium text-primary border-b-2 border-primary pb-0.5">Attendance</a>
+            <a href="{% url 'student_dashboard' %}#subjects"
+               class="text-sm font-medium text-white/70 hover:text-primary transition-colors">Subjects</a>
+            <a href="{% url 'student_dashboard' %}#activity"
+               class="text-sm font-medium text-white/70 hover:text-primary transition-colors">Activity</a>
+        </nav>
+
+        <div class="flex items-center gap-4">
+            <button class="p-2 hover:bg-white/10 rounded-full transition-colors relative">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+            <div class="h-8 w-px bg-white/20"></div>
+            <div class="text-right hidden sm:block">
+                <p class="text-xs font-semibold">{{ request.user.get_full_name|default:request.user.username }}</p>
+                <p class="text-[10px] text-white/60">Student</p>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
+                {{ request.user.username|slice:":2"|upper }}
+            </div>
+            <a href="{% url 'logout' %}"
+               class="hidden md:flex items-center gap-1 text-xs text-white/60 hover:text-red-400 transition-colors">
+                <span class="material-symbols-outlined" style="font-size:16px;">logout</span> Logout
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- ══════ MAIN ══════ -->
+<main class="flex-1 w-full px-4 md:px-10 py-8 space-y-6">
+
+    {% if not student %}
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-6 flex items-start gap-4">
+        <span class="material-symbols-outlined text-amber-500 mt-0.5" style="font-size:28px;">warning</span>
+        <div>
+            <p class="font-bold text-amber-800">No student profile linked to your account.</p>
+            <p class="text-sm text-amber-700 mt-1">Contact your administrator to link your account.</p>
+        </div>
+    </div>
+    {% else %}
+
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-sm text-slate-400">
+        <a href="{% url 'student_dashboard' %}" class="hover:text-primary transition-colors font-medium">Dashboard</a>
+        <span class="material-symbols-outlined" style="font-size:16px;">chevron_right</span>
+        <span class="text-slate-700 font-semibold">Attendance History</span>
+    </div>
+
+    <!-- Page header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Attendance History</h2>
+            <p class="text-sm text-slate-400 mt-0.5">
+                {{ student.name }} &middot; {{ student.stream.name|default:"—" }} &middot; Semester {{ student.semester }}
+            </p>
+        </div>
+        <a href="{% url 'student_dashboard' %}"
+           class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600
+                  bg-white border border-slate-200 rounded-xl px-4 py-2 hover:border-primary hover:text-primary transition-colors">
+            <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
+            Back to Dashboard
+        </a>
+    </div>
+
+    <!-- ── KPI STRIP ── -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+            <p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-2">Total Classes</p>
+            <p class="text-3xl font-extrabold text-slate-800">{{ total }}</p>
+            <p class="text-xs text-slate-400 mt-1">All recorded classes</p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+            <p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-2">Present</p>
+            <p class="text-3xl font-extrabold text-green-600">{{ total_present }}</p>
+            <p class="text-xs text-slate-400 mt-1">Classes attended</p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+            <p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-2">Absent</p>
+            <p class="text-3xl font-extrabold text-red-500">{{ total_absent }}</p>
+            <p class="text-xs text-slate-400 mt-1">Classes missed</p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5 flex flex-col justify-between">
+            <p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-2">Overall %</p>
+            <p class="text-3xl font-extrabold
+                {% if overall_pct >= 75 %}text-green-600{% elif overall_pct >= 60 %}text-yellow-500{% else %}text-red-500{% endif %}">
+                {{ overall_pct }}%
+            </p>
+            <div class="mt-2 h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-700"
+                     style="width:{{ overall_pct }}%;
+                            background:{% if overall_pct >= 75 %}#22c55e{% elif overall_pct >= 60 %}#eab308{% else %}#ef4444{% endif %}">
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── FILTERS ── -->
+    <form method="get" action="" class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+        <div class="flex flex-wrap gap-4 items-end">
+
+            <div class="flex flex-col gap-1 min-w-[180px]">
+                <label class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Subject</label>
+                <select name="subject"
+                        class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    <option value="">All Subjects</option>
+                    {% for s in subjects %}
+                    <option value="{{ s.id }}" {% if selected_subject == s.id|stringformat:"s" %}selected{% endif %}>
+                        {{ s.subject_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="flex flex-col gap-1 min-w-[140px]">
+                <label class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Status</label>
+                <select name="status"
+                        class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    <option value="">All</option>
+                    <option value="Present" {% if selected_status == 'Present' %}selected{% endif %}>Present Only</option>
+                    <option value="Absent"  {% if selected_status == 'Absent'  %}selected{% endif %}>Absent Only</option>
+                </select>
+            </div>
+
+            <div class="flex flex-col gap-1 min-w-[160px]">
+                <label class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Month</label>
+                <select name="month"
+                        class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    <option value="">All Months</option>
+                    {% for m in available_months %}
+                    <option value="{{ m }}" {% if selected_month == m %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="flex gap-2 pb-0.5">
+                <button type="submit"
+                        class="inline-flex items-center gap-2 bg-primary text-white font-semibold text-sm
+                               px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">
+                    <span class="material-symbols-outlined" style="font-size:16px;">filter_list</span>
+                    Apply
+                </button>
+                <a href="{% url 'student_attendance_history' %}"
+                   class="inline-flex items-center gap-1 text-sm font-medium text-slate-500
+                          bg-slate-100 px-4 py-2 rounded-lg hover:bg-slate-200 transition-colors">
+                    <span class="material-symbols-outlined" style="font-size:16px;">close</span>
+                    Clear
+                </a>
+            </div>
+
+            {% if selected_subject or selected_status or selected_month %}
+            <div class="ml-auto text-xs text-slate-400 font-semibold self-end pb-2">
+                {{ filtered_count }} record{{ filtered_count|pluralize }} matched
+            </div>
+            {% endif %}
+
+        </div>
+    </form>
+
+    <!-- ── DAY-BY-DAY HISTORY ── -->
+    <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary" style="font-size:20px;">calendar_month</span>
+                Day-by-Day Breakdown
+            </h3>
+            <span class="text-xs text-slate-400 font-medium">
+                {% if selected_subject or selected_status or selected_month %}Filtered results{% else %}All records{% endif %}
+            </span>
+        </div>
+
+        {% if grouped_by_date %}
+        <div class="divide-y divide-slate-50 scroll-thin" style="max-height:70vh; overflow-y:auto;">
+
+            {% for date, records in grouped_by_date.items %}
+            <div class="day-group" data-date="{{ date|date:'Y-m-d' }}">
+
+                <!-- Day header (clickable to expand/collapse) -->
+                <div class="day-header px-6 py-3 flex items-center justify-between gap-4"
+                     onclick="toggleDay(this)">
+
+                    <div class="flex items-center gap-4">
+                        <!-- Date pill -->
+                        <div class="flex flex-col items-center w-14 shrink-0">
+                            <span class="text-[10px] font-extrabold text-slate-400 uppercase">
+                                {{ date|date:"M" }}
+                            </span>
+                            <span class="text-2xl font-extrabold leading-none
+                                         {% if date == today %}text-primary{% else %}text-slate-800{% endif %}">
+                                {{ date|date:"d" }}
+                            </span>
+                            <span class="text-[10px] text-slate-400 font-medium">{{ date|date:"D" }}</span>
+                        </div>
+
+                        <!-- Status badges -->
+                        <div class="flex flex-wrap gap-2">
+                            {% for rec in records %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold
+                                {% if rec.status == 'Present' %}pill-green{% else %}pill-red{% endif %}">
+                                <span class="material-symbols-outlined" style="font-size:12px;">
+                                    {% if rec.status == 'Present' %}check_circle{% else %}cancel{% endif %}
+                                </span>
+                                {{ rec.subject.subject_code }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 shrink-0">
+                        <span class="text-xs text-slate-400 font-medium hidden sm:block">
+                            {{ records|length }} subject{{ records|length|pluralize }}
+                        </span>
+                        {% if date == today %}
+                        <span class="text-[10px] bg-primary/10 text-primary font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Today</span>
+                        {% endif %}
+                        <span class="material-symbols-outlined chevron text-slate-400" style="font-size:20px;">expand_more</span>
+                    </div>
+                </div>
+
+                <!-- Expanded detail -->
+                <div class="day-detail hidden px-6 pb-4">
+                    <div class="ml-14 pl-4 border-l-2 border-slate-100 space-y-2">
+                        {% for rec in records %}
+                        <div class="flex items-center justify-between bg-slate-50 rounded-xl px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-ku-blue/10 flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-ku-blue" style="font-size:16px;">book</span>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800">{{ rec.subject.subject_name }}</p>
+                                    <p class="text-[11px] font-mono text-slate-400">{{ rec.subject.subject_code }}</p>
+                                </div>
+                            </div>
+                            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold
+                                {% if rec.status == 'Present' %}pill-green{% else %}pill-red{% endif %}">
+                                <span class="material-symbols-outlined" style="font-size:12px;">
+                                    {% if rec.status == 'Present' %}check_circle{% else %}cancel{% endif %}
+                                </span>
+                                {{ rec.status }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+        {% else %}
+        <div class="flex flex-col items-center justify-center py-20 text-slate-400 text-center">
+            <span class="material-symbols-outlined" style="font-size:48px;">event_busy</span>
+            <p class="mt-3 font-semibold text-sm">No attendance records found.</p>
+            <p class="text-xs mt-1">
+                {% if selected_subject or selected_status or selected_month %}
+                Try clearing the filters.
+                {% else %}
+                Records will appear once your teacher marks attendance.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ── ABSENT DAYS QUICK SUMMARY ── -->
+    {% if total_absent > 0 and not selected_status and not selected_subject and not selected_month %}
+    <div class="bg-red-50 border border-red-100 rounded-xl p-6">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
+                <span class="material-symbols-outlined text-red-500" style="font-size:22px;">event_busy</span>
+            </div>
+            <div>
+                <h3 class="font-bold text-red-800">Absent Days Summary</h3>
+                <p class="text-xs text-red-600">Dates where you were marked absent in at least one subject</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            {% for date, records in grouped_by_date.items %}
+                {% for rec in records %}
+                    {% if rec.status == 'Absent' %}
+                    <span class="inline-flex items-center gap-1.5 bg-white border border-red-200 text-red-700
+                                 text-xs font-semibold px-3 py-1.5 rounded-full">
+                        <span class="material-symbols-outlined" style="font-size:13px;">event</span>
+                        {{ date|date:"M d, Y" }} &middot; {{ date|date:"D" }}
+                    </span>
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+        </div>
+        <p class="text-xs text-red-500 mt-3 font-medium">
+            Note: A date appears if <em>any</em> subject was marked absent on that day.
+        </p>
+    </div>
+    {% endif %}
+
+    {% endif %}{# end student check #}
+</main>
+
+<!-- ══════ FOOTER ══════ -->
+<footer class="bg-ku-dark text-slate-400 py-6 px-4 md:px-10 border-t border-white/5">
+    <div class="w-full flex flex-col md:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="bg-white/10 p-1.5 rounded-lg">
+                <span class="material-symbols-outlined text-primary" style="font-size:18px;">school</span>
+            </div>
+            <span class="text-white font-bold text-sm">KU Aspire</span>
+        </div>
+        <p class="text-xs">Student Attendance Portal</p>
+        <p class="text-[10px] uppercase tracking-wider">© 2026 KU Aspire. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script>
+function toggleDay(header) {
+    const group   = header.closest('.day-group');
+    const detail  = group.querySelector('.day-detail');
+    const chevron = header.querySelector('.chevron');
+    const isOpen  = !detail.classList.contains('hidden');
+
+    detail.classList.toggle('hidden', isOpen);
+    chevron.classList.toggle('open', !isOpen);
+    header.classList.toggle('bg-slate-50', !isOpen);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    /* Colour day header border based on present/absent pills */
+    document.querySelectorAll('.day-group').forEach(group => {
+        const pills      = [...group.querySelectorAll('[class*="pill-"]')];
+        const hasAbsent  = pills.some(p => p.classList.contains('pill-red'));
+        const hasPresent = pills.some(p => p.classList.contains('pill-green'));
+        const header     = group.querySelector('.day-header');
+
+        if (hasAbsent && hasPresent) {
+            header.style.borderLeft = '4px solid #fcd34d';
+        } else if (hasAbsent) {
+            header.style.borderLeft = '4px solid #fca5a5';
+        } else {
+            header.style.borderLeft = '4px solid #86efac';
+        }
+    });
+
+    /* Auto-expand days that are fully absent */
+    document.querySelectorAll('.day-group').forEach(group => {
+        const pills     = [...group.querySelectorAll('[class*="pill-"]')];
+        const allAbsent = pills.length > 0 && pills.every(p => p.classList.contains('pill-red'));
+        if (allAbsent) {
+            toggleDay(group.querySelector('.day-header'));
+        }
+    });
+});
+</script>
+
+</body>
+</html>

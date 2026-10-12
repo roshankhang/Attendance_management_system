@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>{{ stream.name }} – KU Aspire</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary:   '#ec5b13',
+                        'ku-dark': '#1a2e26',
+                        'ku-blue': '#1e1e8a',
+                    },
+                    fontFamily: { sans: ['Public Sans', 'sans-serif'] },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Public Sans', sans-serif; background: #f1f5f9; }
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal; font-style: normal; font-size: 20px; line-height: 1;
+            letter-spacing: normal; text-transform: none; display: inline-block;
+            white-space: nowrap; direction: ltr;
+            -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            pointer-events: none; user-select: none; vertical-align: middle;
+        }
+
+        /* Tab system */
+        .tab-btn { transition: color .15s, border-color .15s; }
+        .tab-btn.active {
+            color: #ec5b13;
+            border-bottom: 3px solid #ec5b13;
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Batch accordion */
+        .batch-body { display: none; }
+        .batch-body.open { display: block; }
+        .batch-chevron { transition: transform .2s; }
+        .batch-chevron.open { transform: rotate(180deg); }
+
+        /* Scrollbar */
+        .scroll-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+        .scroll-thin::-webkit-scrollbar-track { background: #f1f5f9; }
+        .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+        /* Row hover */
+        .trow:hover { background: #f8fafc; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- ══════ NAVBAR ══════ -->
+<header class="bg-ku-dark text-white px-4 md:px-10 py-4 shadow-md sticky top-0 z-50">
+    <div class="w-full flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="bg-primary p-1.5 rounded-lg">
+                <span class="material-symbols-outlined text-white" style="font-size:24px;">school</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight leading-none">KU Aspire</h1>
+                <p class="text-[10px] uppercase tracking-widest text-primary/80 font-bold">Admin Portal</p>
+            </div>
+        </div>
+        <nav class="hidden md:flex items-center gap-8">
+            <a href="{% url 'unified_dashboard' %}"
+               class="text-sm font-medium text-white/70 hover:text-primary transition-colors">Dashboard</a>
+            <a href="{% url 'manage_students' %}"
+               class="text-sm font-medium text-white/70 hover:text-primary transition-colors">Students</a>
+            <a href="{% url 'attendance_select' %}"
+               class="text-sm font-medium text-white/70 hover:text-primary transition-colors">Attendance</a>
+            <a href="{% url 'export_records' %}"
+               class="text-sm font-medium text-white/70 hover:text-primary transition-colors">Export</a>
+        </nav>
+        <div class="flex items-center gap-4">
+            <button class="p-2 hover:bg-white/10 rounded-full transition-colors">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+            <div class="h-8 w-px bg-white/20"></div>
+            <div class="text-right hidden sm:block">
+                <p class="text-xs font-semibold">{{ request.user.get_full_name|default:request.user.username }}</p>
+                <p class="text-[10px] text-white/60">Admin</p>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
+                {{ request.user.username|slice:":2"|upper }}
+            </div>
+            <a href="{% url 'logout' %}"
+               class="hidden md:flex items-center gap-1 text-xs text-white/60 hover:text-red-400 transition-colors">
+                <span class="material-symbols-outlined" style="font-size:16px;">logout</span> Logout
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- ══════ MAIN ══════ -->
+<main class="flex-1 w-full px-4 md:px-10 py-8 space-y-6">
+
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-sm text-slate-400">
+        <a href="{% url 'unified_dashboard' %}" class="hover:text-primary transition-colors font-medium">Dashboard</a>
+        <span class="material-symbols-outlined" style="font-size:16px;">chevron_right</span>
+        <span class="text-slate-700 font-semibold">{{ stream.name }}</span>
+    </div>
+
+    <!-- ── HERO BANNER ── -->
+    <div class="bg-gradient-to-r from-ku-dark to-ku-blue rounded-2xl p-6 md:p-8 text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full -mr-16 -mt-16 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full text-xs font-bold mb-3">
+                    <span class="material-symbols-outlined" style="font-size:13px;">tag</span>
+                    {{ stream.code }}
+                </div>
+                <h2 class="text-2xl md:text-3xl font-extrabold">{{ stream.name }}</h2>
+                <p class="text-white/60 text-sm mt-1">Full program overview — batches, subjects & enrolled students</p>
+            </div>
+            <!-- KPI pills -->
+            <div class="flex flex-wrap gap-3 shrink-0">
+                <div class="bg-white/10 rounded-xl px-5 py-3 text-center min-w-[90px]">
+                    <p class="text-2xl font-extrabold">{{ total_batches }}</p>
+                    <p class="text-[11px] text-white/60 font-semibold uppercase tracking-wide">Batches</p>
+                </div>
+                <div class="bg-white/10 rounded-xl px-5 py-3 text-center min-w-[90px]">
+                    <p class="text-2xl font-extrabold">{{ total_students }}</p>
+                    <p class="text-[11px] text-white/60 font-semibold uppercase tracking-wide">Students</p>
+                </div>
+                <div class="bg-white/10 rounded-xl px-5 py-3 text-center min-w-[90px]">
+                    <p class="text-2xl font-extrabold">{{ total_subjects }}</p>
+                    <p class="text-[11px] text-white/60 font-semibold uppercase tracking-wide">Subjects</p>
+                </div>
+            </div>
+        </div>
+        <!-- Quick actions -->
+        <div class="relative z-10 flex flex-wrap gap-3 mt-6">
+            <a href="{% url 'add_batch' %}"
+               class="inline-flex items-center gap-2 bg-primary text-white text-xs font-bold
+                      px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">
+                <span class="material-symbols-outlined" style="font-size:15px;">add</span> Add Batch
+            </a>
+            <a href="{% url 'add_student' %}"
+               class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold
+                      px-4 py-2 rounded-lg transition-colors">
+                <span class="material-symbols-outlined" style="font-size:15px;">person_add</span> Add Student
+            </a>
+            <a href="{% url 'add_subject' %}"
+               class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold
+                      px-4 py-2 rounded-lg transition-colors">
+                <span class="material-symbols-outlined" style="font-size:15px;">menu_book</span> Add Subject
+            </a>
+            <a href="{% url 'export_records' %}"
+               class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold
+                      px-4 py-2 rounded-lg transition-colors">
+                <span class="material-symbols-outlined" style="font-size:15px;">download</span> Export Data
+            </a>
+        </div>
+    </div>
+
+    <!-- ── TABS ── -->
+    <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+
+        <!-- Tab nav -->
+        <div class="flex border-b border-slate-100 px-6 gap-6 overflow-x-auto scroll-thin">
+            <button onclick="switchTab('batches')" id="tab-batches"
+                    class="tab-btn active text-sm font-bold py-4 border-b-3 whitespace-nowrap">
+                <span class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined" style="font-size:16px;">layers</span>
+                    Batches ({{ total_batches }})
+                </span>
+            </button>
+            <button onclick="switchTab('subjects')" id="tab-subjects"
+                    class="tab-btn text-sm font-bold py-4 text-slate-400 whitespace-nowrap">
+                <span class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined" style="font-size:16px;">menu_book</span>
+                    All Subjects ({{ total_subjects }})
+                </span>
+            </button>
+            <button onclick="switchTab('students')" id="tab-students"
+                    class="tab-btn text-sm font-bold py-4 text-slate-400 whitespace-nowrap">
+                <span class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined" style="font-size:16px;">groups</span>
+                    All Students ({{ total_students }})
+                </span>
+            </button>
+        </div>
+
+        <!-- ══ TAB: BATCHES ══ -->
+        <div id="panel-batches" class="tab-panel active p-6 space-y-4">
+            {% if batch_data %}
+                {% for bd in batch_data %}
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+
+                    <!-- Batch header -->
+                    <div class="flex items-center justify-between px-5 py-4 bg-slate-50
+                                cursor-pointer hover:bg-slate-100 transition-colors"
+                         onclick="toggleBatch(this)">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-ku-blue/10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-ku-blue" style="font-size:20px;">layers</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-800">{{ bd.batch.name }}</p>
+                                <p class="text-[11px] text-slate-400 font-mono">{{ bd.batch.code }} &middot; {{ bd.batch.year }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="hidden sm:flex items-center gap-4 text-xs font-semibold text-slate-500">
+                                <span class="flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-blue-400" style="font-size:14px;">groups</span>
+                                    {{ bd.student_count }} student{{ bd.student_count|pluralize }}
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-purple-400" style="font-size:14px;">menu_book</span>
+                                    {{ bd.subject_count }} subject{{ bd.subject_count|pluralize }}
+                                </span>
+                            </div>
+                            <a href="{% url 'attendance_select' %}?batch={{ bd.batch.id }}"
+                               onclick="event.stopPropagation()"
+                               class="inline-flex items-center gap-1 text-[11px] font-bold text-primary
+                                      bg-primary/10 px-3 py-1.5 rounded-lg hover:bg-primary/20 transition-colors">
+                                <span class="material-symbols-outlined" style="font-size:13px;">fact_check</span>
+                                Attendance
+                            </a>
+                            <span class="material-symbols-outlined batch-chevron text-slate-400" style="font-size:20px;">expand_more</span>
+                        </div>
+                    </div>
+
+                    <!-- Batch body -->
+                    <div class="batch-body">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
+
+                            <!-- Students in this batch -->
+                            <div class="p-5">
+                                <h4 class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-blue-500" style="font-size:14px;">groups</span>
+                                    Students
+                                </h4>
+                                {% if bd.students %}
+                                <div class="space-y-2 max-h-56 overflow-y-auto scroll-thin pr-1">
+                                    {% for stu in bd.students %}
+                                    <div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-7 h-7 rounded-full bg-ku-blue/10 flex items-center justify-center
+                                                        text-ku-blue text-[10px] font-extrabold shrink-0">
+                                                {{ stu.first_name|slice:":1"|upper }}{{ stu.last_name|slice:":1"|upper }}
+                                            </div>
+                                            <div>
+                                                <p class="text-xs font-bold text-slate-700">{{ stu.name }}</p>
+                                                <p class="text-[10px] text-slate-400 font-mono">{{ stu.student_id }}</p>
+                                            </div>
+                                        </div>
+                                        <span class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded-full">
+                                            Sem {{ stu.semester }}
+                                        </span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <p class="text-xs text-slate-400 italic">No students in this batch.</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Subjects in this batch -->
+                            <div class="p-5">
+                                <h4 class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-purple-500" style="font-size:14px;">menu_book</span>
+                                    Subjects
+                                </h4>
+                                {% if bd.subjects %}
+                                <div class="space-y-2 max-h-56 overflow-y-auto scroll-thin pr-1">
+                                    {% for subj in bd.subjects %}
+                                    <div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-7 h-7 rounded-lg bg-purple-50 flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-purple-500" style="font-size:13px;">book</span>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs font-bold text-slate-700">{{ subj.subject_name }}</p>
+                                                <p class="text-[10px] text-slate-400 font-mono">{{ subj.subject_code }}</p>
+                                            </div>
+                                        </div>
+                                        <span class="text-[10px] bg-purple-50 text-purple-700 font-bold px-2 py-0.5 rounded-full">
+                                            Sem {{ subj.semester }}
+                                        </span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <p class="text-xs text-slate-400 italic">No subjects assigned yet.</p>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="flex flex-col items-center justify-center py-16 text-slate-400 text-center">
+                <span class="material-symbols-outlined" style="font-size:48px;">layers</span>
+                <p class="mt-3 font-semibold text-sm">No batches yet for this stream.</p>
+                <a href="{% url 'add_batch' %}"
+                   class="mt-4 inline-flex items-center gap-2 bg-primary text-white text-xs font-bold
+                          px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">
+                    <span class="material-symbols-outlined" style="font-size:14px;">add</span> Add First Batch
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ══ TAB: ALL SUBJECTS ══ -->
+        <div id="panel-subjects" class="tab-panel p-6">
+            {% if subjects %}
+            <!-- Group by semester -->
+            {% for sem in semester_list %}
+            <div class="mb-6">
+                <h4 class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-ku-blue text-white text-[10px] font-extrabold
+                                 flex items-center justify-center">{{ sem }}</span>
+                    Semester {{ sem }}
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {% for subj in subjects %}
+                    {% if subj.semester == sem %}
+                    <div class="flex items-center gap-3 bg-slate-50 border border-slate-100
+                                rounded-xl p-4 hover:border-slate-200 transition-colors">
+                        <div class="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-purple-600" style="font-size:18px;">book</span>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-slate-800 truncate">{{ subj.subject_name }}</p>
+                            <p class="text-[11px] font-mono text-slate-400">{{ subj.subject_code }}</p>
+                            {% if subj.batch %}
+                            <p class="text-[10px] text-slate-400 mt-0.5">{{ subj.batch.name }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="flex flex-col items-center justify-center py-16 text-slate-400 text-center">
+                <span class="material-symbols-outlined" style="font-size:48px;">menu_book</span>
+                <p class="mt-3 font-semibold text-sm">No subjects added yet.</p>
+                <a href="{% url 'add_subject' %}"
+                   class="mt-4 inline-flex items-center gap-2 bg-primary text-white text-xs font-bold
+                          px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">
+                    <span class="material-symbols-outlined" style="font-size:14px;">add</span> Add Subject
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ══ TAB: ALL STUDENTS ══ -->
+        <div id="panel-students" class="tab-panel">
+            {% if students %}
+            <div class="overflow-x-auto scroll-thin">
+                <table class="w-full text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200">
+                            <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-5 py-3.5">#</th>
+                            <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-5 py-3.5">Student</th>
+                            <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-5 py-3.5">ID</th>
+                            <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-5 py-3.5">Reg. No.</th>
+                            <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-5 py-3.5">Batch</th>
+                            <th class="text-center text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-5 py-3.5">Sem</th>
+                            <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-5 py-3.5">Contact</th>
+                            <th class="text-center text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-5 py-3.5">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        {% for stu in students %}
+                        <tr class="trow transition-colors">
+                            <td class="px-5 py-3.5 text-xs text-slate-400 font-mono">{{ forloop.counter }}</td>
+                            <td class="px-5 py-3.5">
+                                <div class="flex items-center gap-3">
+                                    {% if stu.photo %}
+                                    <img src="{{ stu.photo.url }}" alt=""
+                                         class="w-8 h-8 rounded-full object-cover border border-slate-100 shrink-0"/>
+                                    {% else %}
+                                    <div class="w-8 h-8 rounded-full bg-ku-blue/10 flex items-center justify-center
+                                                text-ku-blue text-[10px] font-extrabold shrink-0">
+                                        {{ stu.first_name|slice:":1"|upper }}{{ stu.last_name|slice:":1"|upper }}
+                                    </div>
+                                    {% endif %}
+                                    <div>
+                                        <p class="font-bold text-slate-800 text-xs">{{ stu.name }}</p>
+                                        {% if stu.email %}
+                                        <p class="text-[10px] text-slate-400">{{ stu.email }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-5 py-3.5 font-mono text-xs text-slate-600 font-semibold">{{ stu.student_id }}</td>
+                            <td class="px-5 py-3.5 font-mono text-xs text-slate-400">
+                                {{ stu.registration_number|default:"—" }}
+                            </td>
+                            <td class="px-5 py-3.5 text-xs text-slate-600">{{ stu.batch.name|default:"—" }}</td>
+                            <td class="px-5 py-3.5 text-center">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg
+                                             bg-ku-blue/10 text-ku-blue font-extrabold text-[11px]">
+                                    {{ stu.semester }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3.5 text-xs text-slate-500">{{ stu.contact_no|default:"—" }}</td>
+                            <td class="px-5 py-3.5">
+                                <div class="flex items-center justify-center gap-2">
+                                    <a href="{% url 'edit_student' stu.pk %}"
+                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold
+                                              bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors">
+                                        <span class="material-symbols-outlined" style="font-size:13px;">edit</span> Edit
+                                    </a>
+                                    <a href="{% url 'attendance_select' %}?batch={{ stu.batch_id }}&semester={{ stu.semester }}"
+                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold
+                                              bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
+                                        <span class="material-symbols-outlined" style="font-size:13px;">fact_check</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <!-- Footer -->
+            <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
+                <p class="text-xs text-slate-400 font-medium">
+                    <strong class="text-slate-600">{{ total_students }}</strong> student{{ total_students|pluralize }} enrolled in {{ stream.name }}
+                </p>
+                <a href="{% url 'manage_students' %}?stream={{ stream.id }}"
+                   class="text-xs text-primary font-bold hover:underline flex items-center gap-1">
+                    Manage all
+                    <span class="material-symbols-outlined" style="font-size:13px;">arrow_forward</span>
+                </a>
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center justify-center py-16 text-slate-400 text-center">
+                <span class="material-symbols-outlined" style="font-size:48px;">group_off</span>
+                <p class="mt-3 font-semibold text-sm">No students enrolled in this stream yet.</p>
+                <a href="{% url 'add_student' %}"
+                   class="mt-4 inline-flex items-center gap-2 bg-primary text-white text-xs font-bold
+                          px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">
+                    <span class="material-symbols-outlined" style="font-size:14px;">person_add</span> Add Student
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+    </div><!-- end tab card -->
+
+</main>
+
+<!-- ══════ FOOTER ══════ -->
+<footer class="bg-ku-dark text-slate-400 py-6 px-4 md:px-10 border-t border-white/5 mt-auto">
+    <div class="w-full flex flex-col md:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="bg-white/10 p-1.5 rounded-lg">
+                <span class="material-symbols-outlined text-primary" style="font-size:18px;">school</span>
+            </div>
+            <span class="text-white font-bold text-sm">KU Aspire</span>
+        </div>
+        <p class="text-xs">Student Attendance Portal</p>
+        <p class="text-[10px] uppercase tracking-wider">© 2026 KU Aspire. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script>
+/* ── Tab switcher ── */
+function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+}
+
+/* ── Batch accordion ── */
+function toggleBatch(header) {
+    const body    = header.nextElementSibling;
+    const chevron = header.querySelector('.batch-chevron');
+    const isOpen  = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    chevron.classList.toggle('open', !isOpen);
+}
+
+/* Auto-open first batch */
+document.addEventListener('DOMContentLoaded', () => {
+    const firstHeader = document.querySelector('.batch-body')?.previousElementSibling;
+    if (firstHeader) toggleBatch(firstHeader);
+});
+</script>
+</body>
+</html>

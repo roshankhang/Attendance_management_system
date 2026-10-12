@@ -1,0 +1,97 @@
+/* Custom Styles for Institutional Admin Panel */
+
+:root {
+    --sidebar-primary: #2b308b;
+    --sidebar-secondary: #1e2266;
+    --bg-main: #f8fafc;
+    --text-muted: #64748b;
+    --accent-blue: #3b82f6;
+}
+
+/* 1. Global Reset & Typography */
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-main);
+    color: #1e293b;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* 2. Sidebar Customization */
+.sidebar-gradient {
+    background: linear-gradient(180deg, var(--sidebar-primary) 0%, var(--sidebar-secondary) 100%);
+    box-shadow: 4px 0 10px rgba(0, 0, 0, 0.05);
+}
+
+.sidebar-nav-item {
+    transition: all 0.2s ease-in-out;
+}
+
+.sidebar-nav-item:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-nav-item.active {
+    background-color: rgba(255, 255, 255, 0.15);
+    font-weight: 500;
+}
+
+/* 3. Card Styling & Shadows */
+.stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+/* 4. Search Bar Focus */
+.search-input:focus {
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    border-color: var(--accent-blue);
+}
+
+/* 5. Custom Chart Placeholder Styles */
+.chart-container {
+    background-image: linear-gradient(to top, #f1f5f9 1px, transparent 1px);
+    background-size: 100% 40px;
+}
+
+/* 6. Quick Action Buttons */
+.action-btn {
+    border: 1px solid transparent;
+    transition: all 0.2s;
+}
+
+.action-btn:hover {
+    border-color: #dbeafe;
+    background-color: #eff6ff;
+}
+
+.action-btn i {
+    transition: transform 0.2s;
+}
+
+.action-btn:hover i {
+    transform: scale(1.1);
+    color: var(--sidebar-primary);
+}
+
+/* 7. Scrollbar Styling (Webkit) */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}

@@ -1,0 +1,536 @@
+{% extends 'home/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    /* ═══════════════════════════════════════
+       Design tokens
+    ═══════════════════════════════════════ */
+    :root {
+        --nav-bg:          #1a2e22;
+        --nav-border:      #243b2c;
+        --nav-text:        #d1d5db;
+        --nav-text-hover:  #ffffff;
+        --nav-active:      #f97316;
+        --brand-orange:    #f97316;
+        --accent-orange:   #f97316;
+        --accent-hover:    #ea580c;
+        --light-bg:        #f3f4f6;
+        --border-color:    #e2e8f0;
+        --text-dark:       #111827;
+        --text-muted:      #6b7280;
+        --success:         #16a34a;
+        --success-bg:      #dcfce7;
+        --success-border:  #86efac;
+        --error:           #ef4444;
+        --error-bg:        #fee2e2;
+        --error-border:    #fca5a5;
+        --warning:         #d97706;
+        --warning-bg:      #fef3c7;
+        --warning-border:  #fcd34d;
+        --card-bg:         #ffffff;
+        --radius:          14px;
+        --radius-sm:       8px;
+    }
+
+    /* ═══════════════════════════════════════
+       NAVBAR — 3-column grid
+       [brand 1fr]  [links auto]  [right 1fr]
+       The two 1fr outer columns keep the
+       centre links truly centred at all times.
+    ═══════════════════════════════════════ */
+    .ku-navbar {
+        background: var(--nav-bg);
+        border-bottom: 1px solid var(--nav-border);
+        height: 64px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        padding: 0 28px;
+        position: sticky;
+        top: 0;
+        z-index: 1100;
+    }
+
+    /* LEFT – brand */
+    .ku-brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        text-decoration: none;
+        justify-self: start;
+    }
+    .ku-brand-icon {
+        width: 38px; height: 38px;
+        background: var(--brand-orange);
+        border-radius: 9px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.2rem;
+    }
+    .ku-brand-name {
+        font-size: 1rem; font-weight: 800; color: #fff;
+        letter-spacing: .01em; display: block; line-height: 1.15;
+    }
+    .ku-brand-sub {
+        font-size: .6rem; font-weight: 700; color: var(--brand-orange);
+        letter-spacing: .12em; text-transform: uppercase; display: block;
+    }
+
+    /* CENTRE – nav links */
+    .ku-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+    .ku-nav-link {
+        color: var(--nav-text);
+        text-decoration: none;
+        font-size: .9rem; font-weight: 500;
+        padding: 8px 18px;
+        border-radius: 6px;
+        transition: color .15s, background .15s;
+        white-space: nowrap;
+        position: relative;
+    }
+    .ku-nav-link:hover { color: var(--nav-text-hover); background: rgba(255,255,255,.06); }
+    .ku-nav-link.active { color: var(--nav-active); font-weight: 700; }
+    .ku-nav-link.active::after {
+        content: ''; position: absolute;
+        bottom: -1px; left: 18px; right: 18px;
+        height: 2px; background: var(--nav-active); border-radius: 2px;
+    }
+
+    /* RIGHT – bell / user / logout */
+    .ku-nav-right {
+        display: flex; align-items: center; gap: 16px;
+        justify-self: end;
+    }
+    .ku-bell-btn {
+        background: none; border: none; cursor: pointer;
+        color: var(--nav-text); font-size: 1.1rem;
+        padding: 6px; position: relative;
+        transition: color .15s; line-height: 1;
+    }
+    .ku-bell-btn:hover { color: #fff; }
+    .ku-bell-dot {
+        position: absolute; top: 4px; right: 4px;
+        width: 8px; height: 8px;
+        background: var(--brand-orange); border-radius: 50%;
+        border: 2px solid var(--nav-bg);
+    }
+    .ku-user-info { text-align: right; line-height: 1.2; }
+    .ku-user-name { font-size: .85rem; font-weight: 700; color: #fff; display: block; }
+    .ku-user-role { font-size: .7rem; color: var(--nav-text); display: block; }
+    .ku-avatar {
+        width: 36px; height: 36px;
+        background: var(--brand-orange); border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .82rem; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .ku-logout-btn {
+        background: none; border: none; cursor: pointer;
+        color: var(--nav-text); font-size: .82rem; font-weight: 500;
+        display: flex; align-items: center; gap: 5px;
+        padding: 6px 10px; border-radius: 6px;
+        text-decoration: none; transition: color .15s, background .15s;
+    }
+    .ku-logout-btn:hover { color: #fff; background: rgba(255,255,255,.06); }
+    .ku-logout-btn svg { width: 15px; height: 15px; }
+
+    /* ═══════════════════════════════════════
+       PAGE BODY
+    ═══════════════════════════════════════ */
+    body { background-color: var(--light-bg); padding-bottom: 120px; }
+
+    .page-header { margin: 32px 0 24px; }
+    .page-title  { font-size: 1.75rem; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+
+    .section-card {
+        background: var(--card-bg); border-radius: var(--radius);
+        border: 1px solid var(--border-color); padding: 28px 32px;
+        margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.04);
+    }
+    .section-heading-left { border-left: 4px solid var(--accent-orange); padding-left: 14px; }
+
+    .field-label  { display: block; font-size: .8125rem; font-weight: 600; color: var(--text-dark); margin-bottom: 8px; }
+    .field-select {
+        width: 100%; padding: 11px 14px;
+        border-radius: 10px; border: 1px solid var(--border-color);
+        background: white; font-size: .9rem;
+    }
+    .field-select:focus { outline: 2px solid var(--accent-orange); outline-offset: 1px; }
+
+    .subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .subject-card-label {
+        display: block; background: #f9fafb;
+        border: 1.5px solid var(--border-color); border-radius: 10px;
+        padding: 18px 20px; cursor: pointer;
+        transition: border-color .15s, background .15s; position: relative;
+    }
+    .subject-card-label.selected         { border-color: var(--accent-orange); background: #fff7ed; }
+    .subject-card-label.already-done     { background: var(--warning-bg); border-color: var(--warning-border); }
+    .subject-card-label.already-done.selected { border-color: var(--warning); background: #fef9ec; }
+    .subject-card-label input[type="checkbox"] { display: none; }
+
+    .already-marked-badge {
+        position: absolute; top: 10px; right: 10px;
+        background: var(--warning-bg); border: 1px solid var(--warning-border);
+        color: var(--warning); font-size: .65rem; font-weight: 700;
+        padding: 2px 7px; border-radius: 20px;
+        text-transform: uppercase; letter-spacing: .05em;
+    }
+
+    .btn-pill {
+        padding: 6px 18px; border-radius: 20px;
+        font-size: .8125rem; font-weight: 600;
+        cursor: pointer; border: 1.5px solid #e2e8f0;
+        color: #64748b; transition: all .15s; user-select: none;
+    }
+    .btn-pill input[type="radio"] { display: none; }
+    .btn-pill-present.active { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+    .btn-pill-absent.active  { background: var(--error-bg);   border-color: var(--error-border);   color: var(--error); }
+
+    .existing-badge {
+        display: inline-block; font-size: .68rem; font-weight: 700;
+        padding: 2px 8px; border-radius: 20px;
+        text-transform: uppercase; letter-spacing: .04em;
+    }
+    .existing-present { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+    .existing-absent  { background: var(--error-bg);   color: var(--error);   border: 1px solid var(--error-border); }
+
+    .info-banner {
+        background: #eff6ff; border: 1px solid #bfdbfe;
+        border-radius: var(--radius-sm); padding: 12px 18px;
+        font-size: .85rem; color: #1e40af;
+        display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+    }
+    .info-banner svg { flex-shrink: 0; width: 18px; height: 18px; }
+
+    .bottom-action-bar {
+        position: fixed; bottom: 0; left: 0; right: 0;
+        background: white; padding: 18px 48px;
+        border-top: 1px solid var(--border-color);
+        display: flex; justify-content: space-between; align-items: center;
+        z-index: 1000; box-shadow: 0 -4px 20px rgba(0,0,0,.06);
+    }
+    .existing-col { min-width: 100px; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav class="ku-navbar">
+
+    <!-- LEFT: Brand -->
+    <a href="{% url 'unified_dashboard' %}" class="ku-brand">
+        <div class="ku-brand-icon">🎓</div>
+        <div>
+            <span class="ku-brand-name">KU Aspire</span>
+            <span class="ku-brand-sub">Attendance Management</span>
+        </div>
+    </a>
+
+    <!-- CENTRE: Nav links -->
+    <div class="ku-nav-links">
+        <a href="{% url 'unified_dashboard' %}" class="ku-nav-link">Dashboard</a>
+        <a href="{% url 'manage_students' %}"   class="ku-nav-link">Students</a>
+        <a href="{% url 'attendance_select' %}" class="ku-nav-link active">Attendance</a>
+        <a href="{% url 'add_subject' %}"       class="ku-nav-link">Subjects</a>
+        <a href="{% url 'export_records' %}"    class="ku-nav-link">Reports</a>
+    </div>
+
+    <!-- RIGHT: Bell + user + logout -->
+    <div class="ku-nav-right">
+        <button class="ku-bell-btn" title="Notifications">
+            <span class="ku-bell-dot"></span>🔔
+        </button>
+        <div class="ku-user-info">
+            <span class="ku-user-name">{{ request.user.get_full_name|default:request.user.username }}</span>
+            <span class="ku-user-role">{{ request.user.is_staff|yesno:"Super Admin,Teacher" }}</span>
+        </div>
+        <div class="ku-avatar">{{ request.user.username|slice:":2"|upper }}</div>
+        <a href="{% url 'logout' %}" class="ku-logout-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Logout
+        </a>
+    </div>
+
+</nav>
+<!-- ══════════ END NAVBAR ══════════ -->
+
+<div class="container py-2">
+    <div class="page-header">
+        <h2 class="page-title">Mark Attendance</h2>
+        <p class="text-muted">Select academic details to begin logging attendance for <strong>{{ today }}</strong>.</p>
+    </div>
+
+    {% if messages %}
+        {% for msg in messages %}
+        <div class="alert alert-{{ msg.tags }} alert-dismissible fade show mb-3" role="alert">
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Section 1 -->
+    <form method="get" action="." id="selectionForm">
+        <div class="section-card">
+            <div class="section-heading-left mb-4">
+                <h3 class="small fw-bold text-uppercase text-muted mb-0">Section 1: Academic Parameters</h3>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="field-label">Select Batch</label>
+                    <select name="batch" class="field-select" onchange="this.form.submit()">
+                        <option value="">Choose Batch…</option>
+                        {% for b in batches %}
+                        <option value="{{ b.id }}"
+                            {% if b.id|stringformat:"s" == selected_batch_id|stringformat:"s" %}selected{% endif %}>
+                            {{ b }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="field-label">Select Semester</label>
+                    <select name="semester" class="field-select" onchange="this.form.submit()"
+                            {% if not semesters %}disabled{% endif %}>
+                        <option value="">Choose Semester…</option>
+                        {% for sem in semesters %}
+                        <option value="{{ sem.number }}"
+                            {% if selected_semester_number|stringformat:"s" == sem.number|stringformat:"s" %}selected{% endif %}>
+                            Semester {{ sem.number }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    {% if selected_batch_id and selected_semester_number %}
+
+    {% if already_marked_subject_ids %}
+    <div class="info-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        Attendance already marked for <strong>{{ already_marked_subject_ids|length }}</strong> subject(s) today.
+        Existing statuses are pre-filled — select a subject to review or correct any entry.
+    </div>
+    {% endif %}
+
+        <form method="post" action="{% url 'attendance_select' %}" id="attendanceForm">
+            {% csrf_token %}
+            <input type="hidden" name="batch"    value="{{ selected_batch_id }}">
+            <input type="hidden" name="semester" value="{{ selected_semester_number }}">
+
+            <!-- Section 2: Subjects -->
+            <div class="section-card">
+                <div class="section-heading-left mb-3">
+                    <h3 class="small fw-bold text-uppercase text-muted mb-0">Section 2: Select Subjects</h3>
+                </div>
+                <p class="text-muted small mb-3">
+                    Subjects labelled
+                    <span class="existing-badge" style="background:var(--warning-bg);color:var(--warning);border:1px solid var(--warning-border);font-size:.65rem;">Already Marked</span>
+                    have records for today. Select them to review or correct any wrong entry.
+                </p>
+                <div class="subject-grid">
+                    {% for routine in manual_routines %}
+                    <label class="subject-card-label {% if routine.id in already_marked_subject_ids %}already-done{% endif %}"
+                           id="card_{{ routine.id }}">
+                        <input type="checkbox"
+                               name="selected_subjects"
+                               value="{{ routine.id }}"
+                               onchange="toggleCard(this, 'card_{{ routine.id }}', {{ routine.id }})">
+                        {% if routine.id in already_marked_subject_ids %}
+                            <span class="already-marked-badge">Already Marked</span>
+                        {% endif %}
+                        <div class="fw-bold" style="{% if routine.id in already_marked_subject_ids %}padding-right:90px;{% endif %}">
+                            {{ routine.subject_name }}
+                        </div>
+                        <small class="text-muted">{{ routine.subject_code }}</small>
+                    </label>
+                    {% empty %}
+                    <p class="text-muted">No subjects found for this selection.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Section 3: Students -->
+            <div class="section-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="section-heading-left">
+                        <h3 class="small fw-bold text-uppercase text-muted mb-0">Section 3: Student List</h3>
+                    </div>
+                    {% if students %}
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="markAll('Present')">All Present</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger"  onclick="markAll('Absent')">All Absent</button>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div id="noSubjectHint" class="info-banner" style="background:#f8fafc;border-color:#cbd5e1;color:#475569;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    Select one or more subjects above to load students and existing statuses.
+                </div>
+
+                <table class="table align-middle" id="studentTable" style="display:none;">
+                    <thead>
+                        <tr class="text-muted small text-uppercase">
+                            <th style="width:110px;">ID</th>
+                            <th>Student Name</th>
+                            <th class="existing-col text-center" id="existingHeader" style="display:none;">Today's Record</th>
+                            <th class="text-end">Mark Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td class="fw-bold text-muted">{{ student.student_id }}</td>
+                            <td>{{ student.name }}</td>
+                            <td class="text-center existing-col" id="existing_{{ student.id }}" style="display:none;">
+                                <span id="existingBadge_{{ student.id }}">—</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <label class="btn-pill btn-pill-present" id="pill_present_{{ student.id }}">
+                                        <input type="radio" name="student_{{ student.id }}" value="Present" required
+                                               onchange="setStatus('{{ student.id }}', 'Present')"> P
+                                    </label>
+                                    <label class="btn-pill btn-pill-absent" id="pill_absent_{{ student.id }}">
+                                        <input type="radio" name="student_{{ student.id }}" value="Absent"
+                                               onchange="setStatus('{{ student.id }}', 'Absent')"> A
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No students found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if students %}
+            <div class="bottom-action-bar">
+                <div class="text-muted small">
+                    <strong>Confirm Attendance</strong><br>
+                    Check subjects and student statuses before submitting.
+                </div>
+                <div class="d-flex gap-3">
+                    <button type="button" class="btn btn-light px-4" onclick="window.history.back()">Cancel</button>
+                    <button type="submit" id="submitBtn" disabled
+                            class="btn fw-bold px-4 text-white"
+                            style="background:var(--accent-orange);border-color:var(--accent-orange);">
+                        Submit Attendance
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+
+        </form>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const existingMap = {{ existing_status_map_json|safe }};
+let selectedSubjectIds = new Set();
+
+function toggleCard(checkbox, cardId, subjectId) {
+    document.getElementById(cardId).classList.toggle('selected', checkbox.checked);
+    checkbox.checked
+        ? selectedSubjectIds.add(String(subjectId))
+        : selectedSubjectIds.delete(String(subjectId));
+    refreshStudentTable();
+}
+
+function refreshStudentTable() {
+    const table     = document.getElementById('studentTable');
+    const hint      = document.getElementById('noSubjectHint');
+    const submitBtn = document.getElementById('submitBtn');
+    const existCols = document.querySelectorAll('.existing-col');
+    const existHdr  = document.getElementById('existingHeader');
+
+    if (selectedSubjectIds.size === 0) {
+        table.style.display = 'none';
+        hint.style.display  = 'flex';
+        if (submitBtn) submitBtn.disabled = true;
+        return;
+    }
+
+    table.style.display = '';
+    hint.style.display  = 'none';
+    if (submitBtn) submitBtn.disabled = false;
+
+    const hasExisting = [...selectedSubjectIds].some(sid =>
+        Object.values(existingMap).some(m => m[sid])
+    );
+    existCols.forEach(c => c.style.display = hasExisting ? '' : 'none');
+    if (existHdr) existHdr.style.display = hasExisting ? '' : 'none';
+
+    {% for student in students %}
+    (function() {
+        const sid        = "{{ student.id }}";
+        const studentMap = existingMap[sid] || {};
+        const statuses   = [...selectedSubjectIds].map(s => studentMap[s]).filter(Boolean);
+        const unique     = [...new Set(statuses)];
+        const badge      = document.getElementById('existingBadge_' + sid);
+
+        if (badge) {
+            if (!statuses.length) {
+                badge.innerHTML = '<span class="text-muted">—</span>';
+            } else if (unique.length === 1) {
+                const cls = unique[0] === 'Present' ? 'existing-present' : 'existing-absent';
+                badge.innerHTML = `<span class="existing-badge ${cls}">${unique[0]}</span>`;
+            } else {
+                badge.innerHTML = '<span class="existing-badge" style="background:#f3f4f6;color:#374151;border:1px solid #d1d5db;">Mixed</span>';
+            }
+        }
+        if (unique.length === 1) prefillStatus(sid, unique[0]);
+    })();
+    {% endfor %}
+}
+
+function prefillStatus(id, status) {
+    const p = document.getElementById('pill_present_' + id);
+    const a = document.getElementById('pill_absent_'  + id);
+    if (status === 'Present' && p) { p.querySelector('input').checked = true; setStatus(id, 'Present'); }
+    if (status === 'Absent'  && a) { a.querySelector('input').checked = true; setStatus(id, 'Absent');  }
+}
+
+function setStatus(id, status) {
+    document.getElementById('pill_present_' + id).classList.toggle('active', status === 'Present');
+    document.getElementById('pill_absent_'  + id).classList.toggle('active', status === 'Absent');
+}
+
+function markAll(status) {
+    document.querySelectorAll(`input[type="radio"][value="${status}"]`).forEach(r => {
+        r.checked = true;
+        setStatus(r.name.split('_')[1], status);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[name="selected_subjects"]:checked').forEach(cb => {
+        selectedSubjectIds.add(String(cb.value));
+    });
+    if (selectedSubjectIds.size > 0) refreshStudentTable();
+});
+</script>
+{% endblock %}

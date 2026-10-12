@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+
+{% block nav-global %}
+{{ block.super }}
+{# Duplicate program links removed — keep only the userlinks version so buttons match header styling #}
+{% endblock %}
+
+{% block userlinks %}
+{{ block.super }}
+{% if request.user.is_staff %}
+<span style="margin-left:8px;">
+  {% for p in admin_allowed_programs %}
+  <a class="button program-button" href="{% url 'program' p.code %}">{{ p.code|upper }}</a>
+  {% endfor %}
+  {% for b in admin_allowed_batches %}
+  <a class="button program-button" href="#">{{ b.name }}</a>
+  {% endfor %}
+</span>
+{% endif %}
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+  /* Make program buttons bold and slightly larger to stand out */
+  .program-button {
+    font-weight: 700 !important;
+    font-size: 0.95rem;
+    padding: 4px 10px !important;
+  }
+</style>
+{% endblock %}

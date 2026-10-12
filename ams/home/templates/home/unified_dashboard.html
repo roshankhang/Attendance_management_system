@@ -1,0 +1,475 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dashboard - KU Aspire</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary":   "#ec5b13",
+                        "ku-dark":   "#1a2e26",
+                        "ku-blue":   "#1e1e8a",
+                    },
+                    fontFamily: { sans: ["Public Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Public Sans', sans-serif; background: #f1f5f9; }
+
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal; font-style: normal;
+            font-size: 20px; line-height: 1;
+            letter-spacing: normal; text-transform: none;
+            display: inline-block; white-space: nowrap;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+            font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+            pointer-events: none; user-select: none;
+            vertical-align: middle;
+        }
+
+        /* KPI card hover */
+        .kpi-card { transition: transform .2s, box-shadow .2s; }
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px -5px rgba(0,0,0,.1); }
+
+        /* Quick action button */
+        .qa-btn { transition: background .18s, transform .18s, box-shadow .18s; }
+        .qa-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px -4px rgba(0,0,0,.12); }
+
+        /* Stream card */
+        .stream-card { transition: transform .2s, box-shadow .2s; }
+        .stream-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px -4px rgba(0,0,0,.12); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+<!-- ══════════════════════════ TOP NAV ══════════════════════════ -->
+<header class="bg-ku-dark text-white px-4 md:px-10 py-4 shadow-md sticky top-0 z-50">
+    <div class="w-full flex items-center justify-between">
+
+        <!-- Logo -->
+        <div class="flex items-center gap-3">
+            <div class="bg-primary p-1.5 rounded-lg flex items-center justify-center">
+                <span class="material-symbols-outlined text-white" style="font-size:24px;">school</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight leading-none">KU Aspire</h1>
+                <p class="text-[10px] uppercase tracking-widest text-primary/80 font-bold">Attendance Management</p>
+            </div>
+        </div>
+
+        <!-- Nav links -->
+        <nav class="hidden md:flex items-center gap-8">
+            <a href="{% url 'unified_dashboard' %}" class="text-sm font-medium text-primary border-b-2 border-primary pb-0.5">Dashboard</a>
+            <a href="{% url 'manage_students' %}"   class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Students</a>
+            <a href="{% url 'attendance_select' %}" class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Attendance</a>
+            <a href="{% url 'add_subject' %}"        class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Subjects</a>
+            <a href="{% url 'export_records' %}"    class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Reports</a>
+        </nav>
+
+        <!-- Right -->
+        <div class="flex items-center gap-4">
+            <button class="p-2 hover:bg-white/10 rounded-full transition-colors relative">
+                <span class="material-symbols-outlined">notifications</span>
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full"></span>
+            </button>
+            <div class="h-8 w-px bg-white/20"></div>
+            <div class="text-right hidden sm:block">
+                <p class="text-xs font-semibold">{{ user.get_full_name|default:user.username }}</p>
+                <p class="text-[10px] text-white/60">{% if user.is_admin %} Admin{% else %}Staff{% endif %}</p>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm border-2 border-white/20">
+                {{ user.username|slice:":2"|upper }}
+            </div>
+            <a href="{% url 'logout' %}"
+               class="hidden md:flex items-center gap-1.5 text-xs text-white/60 hover:text-red-400 transition-colors ml-2">
+                <span class="material-symbols-outlined" style="font-size:16px;">logout</span>
+                Logout
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- ══════════════════════════ MAIN ══════════════════════════ -->
+<main class="flex-1 w-full px-4 md:px-10 py-8 space-y-8">
+
+    <!-- Page heading + action buttons -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Institutional Overview</h2>
+            <p class="text-slate-500 text-sm mt-0.5">
+                Welcome back, <strong>{{ user.get_full_name|default:user.username }}</strong>.
+                Today is <strong>{{ day_name }}, {{ today_date|date:"M d, Y" }}</strong>.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <a href="{% url 'export_records' %}"
+               class="flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 text-slate-700
+                      rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors shadow-sm">
+                <span class="material-symbols-outlined" style="font-size:17px;">download</span>
+                Export Data
+            </a>
+            <a href="{% url 'add_subject' %}"
+               class="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm
+                      font-semibold hover:bg-emerald-700 transition-colors shadow-sm">
+                <span class="material-symbols-outlined" style="font-size:17px;">add</span>
+                Add Subject
+            </a>
+            <a href="{% url 'add_student' %}"
+               class="flex items-center gap-1.5 px-4 py-2 bg-ku-blue text-white rounded-lg text-sm
+                      font-semibold hover:opacity-90 transition-colors shadow-sm">
+                <span class="material-symbols-outlined" style="font-size:17px;">person_add</span>
+                Add Student
+            </a>
+        </div>
+    </div>
+
+    <!-- ── KPI CARDS ── -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+
+        <!-- Total Students (from DB) -->
+        <div class="kpi-card bg-white rounded-xl border border-slate-100 p-5 shadow-sm">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Total Students</span>
+                <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                    <span class="material-symbols-outlined" style="font-size:22px;">groups</span>
+                </div>
+            </div>
+            <div class="text-3xl font-extrabold text-slate-800">{{ total_students|default:"0" }}</div>
+            <div class="mt-2 flex items-center gap-1 text-xs text-emerald-600 font-semibold">
+                <span class="material-symbols-outlined" style="font-size:14px;">trending_up</span>
+                Enrolled this year
+            </div>
+        </div>
+
+        <!-- Active Streams (from DB via programs) -->
+        <div class="kpi-card bg-white rounded-xl border border-slate-100 p-5 shadow-sm">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Active Streams</span>
+                <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
+                    <span class="material-symbols-outlined" style="font-size:22px;">account_tree</span>
+                </div>
+            </div>
+            <div class="text-3xl font-extrabold text-slate-800">{{ programs|length }}</div>
+            <div class="mt-2 flex items-center gap-1 text-xs text-slate-400 font-semibold">
+                <span class="material-symbols-outlined" style="font-size:14px;">info</span>
+                Registered programs
+            </div>
+        </div>
+
+        <!-- Today's Attendance -->
+        <div class="kpi-card bg-white rounded-xl border border-slate-100 p-5 shadow-sm">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Today's Attendance</span>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                    <span class="material-symbols-outlined" style="font-size:22px;">how_to_reg</span>
+                </div>
+            </div>
+            <div class="text-3xl font-extrabold text-slate-800">{{ attendance_percentage|default:"—" }}</div>
+            <div class="mt-2 flex items-center gap-1 text-xs text-emerald-600 font-semibold">
+                <span class="material-symbols-outlined" style="font-size:14px;">today</span>
+                {{ today_date|date:"M d, Y" }}
+            </div>
+        </div>
+
+        <!-- Pending Leaves -->
+        <div class="kpi-card bg-white rounded-xl border border-slate-100 p-5 shadow-sm">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Pending Leaves</span>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
+                    <span class="material-symbols-outlined" style="font-size:22px;">pending_actions</span>
+                </div>
+            </div>
+            <div class="text-3xl font-extrabold text-slate-800">{{ pending_leaves|default:"0" }}</div>
+            <div class="mt-2 flex items-center gap-1 text-xs text-amber-500 font-semibold">
+                <span class="material-symbols-outlined" style="font-size:14px;">warning</span>
+                Awaiting approval
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── CHART + QUICK ACTIONS ── -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+        <!-- Attendance chart -->
+        <div class="xl:col-span-2 bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+            <div class="flex items-start justify-between mb-5">
+                <div>
+                    <h3 class="font-bold text-slate-800">Attendance Overview</h3>
+                    <p class="text-slate-400 text-xs mt-0.5">Attendance trends for the last 7 days</p>
+                </div>
+                <select class="text-xs border border-slate-200 rounded-lg px-3 py-1.5 text-slate-600
+                               focus:outline-none focus:ring-1 focus:ring-primary bg-white">
+                    <option>Weekly</option>
+                    <option>Monthly</option>
+                </select>
+            </div>
+            <div style="height:220px;">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+            <h3 class="font-bold text-slate-800 mb-4">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-3">
+
+                <a href="{% url 'export_records' %}" class="qa-btn flex flex-col items-center justify-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 text-center hover:bg-blue-50 hover:border-blue-100">
+                    <div class="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center text-slate-500">
+                        <span class="material-symbols-outlined" style="font-size:22px;">description</span>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-600 leading-tight">Generate Report</span>
+                </a>
+
+                <a href="{% url 'add_student' %}" class="qa-btn flex flex-col items-center justify-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 text-center hover:bg-indigo-50 hover:border-indigo-100">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 shadow-sm flex items-center justify-center text-indigo-600">
+                        <span class="material-symbols-outlined" style="font-size:22px;">person_add</span>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-600 leading-tight">Add Student</span>
+                </a>
+
+                <a href="{% url 'attendance_select' %}" class="qa-btn flex flex-col items-center justify-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 text-center hover:bg-emerald-50 hover:border-emerald-100">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 shadow-sm flex items-center justify-center text-emerald-600">
+                        <span class="material-symbols-outlined" style="font-size:22px;">fact_check</span>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-600 leading-tight">Mark Attendance</span>
+                </a>
+
+                <a href="{% url 'add_subject' %}" class="qa-btn flex flex-col items-center justify-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 text-center hover:bg-teal-50 hover:border-teal-100">
+                    <div class="w-10 h-10 rounded-xl bg-teal-50 shadow-sm flex items-center justify-center text-teal-600">
+                        <span class="material-symbols-outlined" style="font-size:22px;">menu_book</span>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-600 leading-tight">Add Subject</span>
+                </a>
+
+                <a href="{% url 'add_batch' %}" class="qa-btn flex flex-col items-center justify-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 text-center hover:bg-purple-50 hover:border-purple-100">
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 shadow-sm flex items-center justify-center text-purple-600">
+                        <span class="material-symbols-outlined" style="font-size:22px;">layers</span>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-600 leading-tight">Add Batch</span>
+                </a>
+
+                <a href="{% url 'add_program' %}" class="qa-btn flex flex-col items-center justify-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 text-center hover:bg-orange-50 hover:border-orange-100">
+                    <div class="w-10 h-10 rounded-xl bg-orange-50 shadow-sm flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined" style="font-size:22px;">add_circle</span>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-600 leading-tight">Add Stream</span>
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ── STREAMS FROM DATABASE ── -->
+    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <h3 class="font-bold text-slate-800">Registered Streams</h3>
+                <p class="text-slate-400 text-xs mt-0.5">All active academic programs in the system</p>
+            </div>
+            <a href="{% url 'add_program' %}"
+               class="flex items-center gap-1 text-xs text-primary font-bold hover:underline">
+                <span class="material-symbols-outlined" style="font-size:15px;">add</span> Add Stream
+            </a>
+        </div>
+
+        {% if programs %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {% for prog in programs %}
+            <div class="stream-card bg-gradient-to-br from-slate-50 to-white border border-slate-200
+                        rounded-xl p-5 flex flex-col gap-3">
+                <!-- Top row -->
+                <div class="flex items-center justify-between">
+                    <div class="w-10 h-10 rounded-xl bg-ku-blue/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-ku-blue" style="font-size:22px;">school</span>
+                    </div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400
+                                 bg-slate-100 px-2 py-0.5 rounded-full">
+                        {{ prog.code }}
+                    </span>
+                </div>
+                <!-- Name -->
+                <div>
+                    <p class="font-bold text-slate-800 text-sm leading-snug">{{ prog.name }}</p>
+                </div>
+                <!-- Footer actions -->
+                <div class="flex gap-2 pt-2 border-t border-slate-100 mt-auto">
+                    <a href="{% url 'program' prog.code %}"
+                       class="flex-1 text-center text-[11px] font-bold text-ku-blue hover:bg-ku-blue/10
+                              px-2 py-1.5 rounded-lg transition-colors">
+                        View
+                    </a>
+                    <a href="{% url 'add_batch' %}"
+                       class="flex-1 text-center text-[11px] font-bold text-primary hover:bg-primary/10
+                              px-2 py-1.5 rounded-lg transition-colors">
+                        Add Batch
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="flex flex-col items-center justify-center py-14 text-center">
+            <div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                <span class="material-symbols-outlined text-slate-300" style="font-size:32px;">account_tree</span>
+            </div>
+            <p class="text-slate-500 font-semibold">No streams registered yet</p>
+            <a href="{% url 'add_program' %}"
+               class="mt-3 text-xs font-bold text-primary hover:underline flex items-center gap-1">
+                <span class="material-symbols-outlined" style="font-size:14px;">add</span> Add your first stream
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ── RECENT STUDENTS FROM DATABASE ── -->
+    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <h3 class="font-bold text-slate-800">Recent Students</h3>
+                <p class="text-slate-400 text-xs mt-0.5">Latest enrolled students across all streams</p>
+            </div>
+            <a href="{% url 'manage_students' %}"
+               class="flex items-center gap-1 text-xs text-primary font-bold hover:underline">
+                View all
+                <span class="material-symbols-outlined" style="font-size:14px;">arrow_forward</span>
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200">
+                        <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">#</th>
+                        <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">Student</th>
+                        <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">ID</th>
+                        <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">Stream</th>
+                        <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">Batch</th>
+                        <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">Semester</th>
+                        <th class="text-left text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">Contact</th>
+                        <th class="text-right text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-4 py-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for student in recent_students %}
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-4 py-3 text-slate-400 text-xs">{{ forloop.counter }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-ku-blue/10 flex items-center justify-center
+                                            text-ku-blue text-xs font-bold shrink-0">
+                                    {{ student.name|slice:":1"|upper }}
+                                </div>
+                                <span class="font-semibold text-slate-800">{{ student.name }}</span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ student.student_id }}</td>
+                        <td class="px-4 py-3 text-slate-600 text-xs">{{ student.stream.name|default:"—" }}</td>
+                        <td class="px-4 py-3 text-slate-600 text-xs">{{ student.batch.name|default:"—" }}</td>
+                        <td class="px-4 py-3">
+                            <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold
+                                         bg-blue-50 text-blue-700">
+                                Sem {{ student.semester }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-slate-500 text-xs">{{ student.contact_no|default:"—" }}</td>
+                        <td class="px-4 py-3 text-right">
+                            <a href="{% url 'attendance_select' %}?batch={{ student.batch_id }}&semester={{ student.semester }}"
+                               class="inline-flex items-center gap-1 text-[11px] font-bold text-primary
+                                      hover:bg-primary/10 px-2 py-1 rounded-lg transition-colors">
+                                <span class="material-symbols-outlined" style="font-size:13px;">fact_check</span>
+                                Attendance
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="px-4 py-12 text-center">
+                            <div class="flex flex-col items-center gap-2 text-slate-400">
+                                <span class="material-symbols-outlined" style="font-size:36px;">person_off</span>
+                                <p class="font-semibold">No students enrolled yet.</p>
+                                <a href="{% url 'add_student' %}" class="text-xs text-primary font-bold hover:underline">
+                                    Add your first student
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+<footer class="bg-ku-dark text-slate-400 py-6 px-4 md:px-10 border-t border-white/5">
+    <div class="w-full flex flex-col md:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="bg-white/10 p-1.5 rounded-lg">
+                <span class="material-symbols-outlined text-primary" style="font-size:18px;">school</span>
+            </div>
+            <span class="text-white font-bold text-sm">KU Aspire</span>
+        </div>
+        <p class="text-xs">Comprehensive attendance management for academic institutions.</p>
+        <p class="text-[10px] uppercase tracking-wider">© 2026 KU Aspire. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script>
+// Attendance Chart
+const ctx = document.getElementById('attendanceChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+            label: 'Attendance %',
+            data: [85, 92, 88, 94, 90, 85, 80],
+            borderColor: '#ec5b13',
+            backgroundColor: 'rgba(236,91,19,0.08)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: '#fff',
+            pointBorderColor: '#ec5b13',
+            pointBorderWidth: 2,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: {
+                beginAtZero: false, min: 60, max: 100,
+                grid: { color: 'rgba(0,0,0,0.04)' },
+                ticks: { stepSize: 10, callback: v => v + '%', font: { size: 11 } }
+            },
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+        }
+    }
+});
+</script>
+</body>
+</html>

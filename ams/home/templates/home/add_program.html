@@ -1,0 +1,212 @@
+{% extends 'home/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f0f2f5;
+    }
+
+    .form-container {
+        max-width: 500px;
+        margin: 40px auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .form-header {
+        padding: 24px;
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .form-header h2 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0;
+        color: #1e293b;
+    }
+
+    .back-btn {
+        color: #64748b;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-body {
+        padding: 32px;
+    }
+
+    .section-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 8px;
+    }
+
+    .section-subtitle {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-bottom: 24px;
+    }
+
+    .input-group-custom {
+        margin-bottom: 20px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 8px 16px;
+        transition: all 0.2s;
+    }
+
+    .input-group-custom:focus-within {
+        border-color: #2b308b;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(43, 48, 139, 0.1);
+    }
+
+    .input-group-custom label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 4px;
+    }
+
+    .input-group-custom input {
+        width: 100%;
+        border: none;
+        background: transparent;
+        font-size: 0.9375rem;
+        color: #1e293b;
+        padding: 4px 0;
+    }
+
+    .input-group-custom input:focus {
+        outline: none;
+    }
+
+    .info-alert {
+        background: #f1f5f9;
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        gap: 12px;
+        margin-bottom: 32px;
+    }
+
+    .info-alert i {
+        color: #2b308b;
+        flex-shrink: 0;
+    }
+
+    .info-alert p {
+        font-size: 0.8125rem;
+        color: #475569;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .btn-save {
+        background: #1e2266;
+        color: white;
+        border: none;
+        width: 100%;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+
+    .btn-save:hover {
+        background: #2b308b;
+        transform: translateY(-2px);
+    }
+
+    .btn-cancel {
+        background: #f8fafc;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+        width: 100%;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        margin-top: 12px;
+        display: block;
+        transition: all 0.2s;
+    }
+
+    .btn-cancel:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <a href="{% url 'unified_dashboard' %}" class="back-btn">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
+        <h2>Add New Stream</h2>
+        <div style="width: 24px;"></div> <!-- Spacer -->
+    </div>
+
+    <div class="form-body">
+        <h3 class="section-title">Stream Details</h3>
+        <p class="section-subtitle">Please fill in the information below to create a new academic stream (program).</p>
+
+        <form method="post">
+    {% csrf_token %}
+
+    {% if form.errors %}
+        <div style="background: #fee2e2; border: 1px solid #ef4444; color: #b91c1c; padding: 12px; border-radius: 12px; margin-bottom: 20px; font-size: 0.875rem;">
+            <strong>Please fix the following:</strong>
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                {% if field.errors %}
+                    <p style="margin: 4px 0;">{{ field.label }}: {{ field.errors.0 }}</p>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="input-group-custom">
+        <label for="{{ form.name.id_for_label }}">Stream Name</label>
+        {{ form.name }}
+    </div>
+
+    <div class="input-group-custom">
+        <label for="{{ form.code.id_for_label }}">Stream Code</label>
+        {{ form.code }}
+        <p style="font-size: 0.7rem; color: #64748b; margin-top: 4px;">Must be unique (e.g., BIT, BCA, BPH)</p>
+    </div>
+
+    <button type="submit" class="btn-save">
+        <i data-lucide="save" class="w-5 h-5"></i>
+        Save Stream
+    </button>
+    <a href="{% url 'unified_dashboard' %}" class="btn-cancel">Cancel</a>
+</form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Lucide is already initialized in base.html
+</script>
+{% endblock %}

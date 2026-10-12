@@ -1,0 +1,48 @@
+{% extends base_template %}
+
+{% block title %}Attendance Report{% endblock %}
+
+{% block content %}
+<div class="container p-4">
+    <h1 class="h3 mb-4">Attendance Report</h1>
+
+    {% if records and records.exists %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Student</th>
+                    <th>Student ID</th>
+                    <th>Subject</th>
+                    <th>Routine</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rec in records %}
+                <tr>
+                    <td>{{ rec.date }}</td>
+                    <td>{{ rec.student.name }}</td>
+                    <td>{{ rec.student.student_id }}</td>
+                    <td>{{ rec.routine.subject }}</td>
+                    <td>{{ rec.routine.start_time }} - {{ rec.routine.end_time }}</td>
+                    <td>{{ rec.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">No attendance records found.</div>
+    {% endif %}
+
+    <a href="{% url 'unified_dashboard' %}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Optional: any page-specific JS
+</script>
+{% endblock %}

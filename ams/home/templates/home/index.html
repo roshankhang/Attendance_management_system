@@ -1,0 +1,470 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>KU Aspire - Empowering Campus Attendance</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary:   '#ec5b13',
+                        'ku-dark': '#1a2e26',
+                        'ku-blue': '#1e1e8a',
+                    },
+                    fontFamily: { sans: ['Public Sans', 'sans-serif'] },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Public Sans', sans-serif; }
+
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal; font-style: normal; font-size: 20px; line-height: 1;
+            letter-spacing: normal; text-transform: none; display: inline-block;
+            white-space: nowrap; direction: ltr;
+            -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            pointer-events: none; user-select: none; vertical-align: middle;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #f8fafc 0%, #e8edf5 100%);
+        }
+
+        .cta-shadow { box-shadow: 0 10px 25px -5px rgba(236, 91, 19, 0.35); }
+
+        .card-hover { transition: transform .25s ease, box-shadow .25s ease; }
+        .card-hover:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -10px rgba(0,0,0,.12); }
+
+        /* Fade-up animation for hero */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp .65s ease both; }
+        .fade-up-1 { animation-delay: .1s; }
+        .fade-up-2 { animation-delay: .22s; }
+        .fade-up-3 { animation-delay: .34s; }
+        .fade-up-4 { animation-delay: .46s; }
+
+        /* Mobile menu */
+        #mobile-menu { display: none; }
+        #mobile-menu.open { display: block; }
+    </style>
+</head>
+
+<body class="bg-white antialiased text-slate-700">
+
+<!-- ══════ NAVBAR ══════ -->
+<header class="bg-ku-dark text-white px-4 md:px-10 py-4 shadow-md sticky top-0 z-50">
+    <div class="w-full flex items-center justify-between">
+
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+            <div class="bg-primary p-1.5 rounded-lg flex items-center justify-center">
+                <span class="material-symbols-outlined text-white" style="font-size:24px;">school</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight leading-none">KU Aspire</h1>
+                <p class="text-[10px] uppercase tracking-widest text-primary/80 font-bold">Attendance Management</p>
+            </div>
+        </div>
+
+        <!-- Centre nav -->
+        <nav class="hidden md:flex items-center gap-8">
+            <a href="#" class="text-sm font-medium text-primary border-b-2 border-primary pb-0.5">Home</a>
+            <a href="#features" class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Features</a>
+            <a href="#portal"   class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Portal Access</a>
+            <a href="#footer"   class="text-sm font-medium text-white/80 hover:text-primary transition-colors">Support</a>
+        </nav>
+
+        <!-- Right -->
+        <div class="flex items-center gap-3">
+            <a href="#portal"
+               class="hidden md:inline-flex items-center gap-2 bg-primary text-white text-sm font-bold
+                      px-5 py-2.5 rounded-xl hover:bg-orange-600 transition-colors cta-shadow">
+                <span class="material-symbols-outlined" style="font-size:16px;">login</span>
+                Get Started
+            </a>
+            <!-- Mobile hamburger -->
+            <button onclick="document.getElementById('mobile-menu').classList.toggle('open')"
+                    class="md:hidden p-2 hover:bg-white/10 rounded-lg transition-colors">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="md:hidden mt-3 pb-2 border-t border-white/10 pt-3 space-y-2">
+        <a href="#"        class="block px-3 py-2 text-sm font-semibold text-primary rounded-lg">Home</a>
+        <a href="#features" class="block px-3 py-2 text-sm font-medium text-white/80 hover:text-primary hover:bg-white/10 rounded-lg transition-colors">Features</a>
+        <a href="#portal"   class="block px-3 py-2 text-sm font-medium text-white/80 hover:text-primary hover:bg-white/10 rounded-lg transition-colors">Portal Access</a>
+        <a href="#footer"   class="block px-3 py-2 text-sm font-medium text-white/80 hover:text-primary hover:bg-white/10 rounded-lg transition-colors">Support</a>
+        <div class="pt-2 border-t border-white/10">
+            <a href="#portal"
+               class="block text-center bg-primary text-white text-sm font-bold px-5 py-2.5 rounded-xl
+                      hover:bg-orange-600 transition-colors">Get Started</a>
+        </div>
+    </div>
+</header>
+
+<!-- ══════ HERO ══════ -->
+<section class="hero-gradient relative overflow-hidden pt-16 pb-24 lg:pt-32 lg:pb-40">
+    <!-- decorative blobs -->
+    <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full -mr-40 -mt-40 blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 w-80 h-80 bg-ku-blue/5 rounded-full -ml-20 -mb-20 blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-14 items-center">
+
+        <!-- Left copy -->
+        <div class="z-10">
+            <div class="fade-up fade-up-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-full
+                        bg-emerald-50 text-emerald-700 text-xs font-extrabold uppercase tracking-wider
+                        mb-6 border border-emerald-100">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                Trusted by 50+ Institutions
+            </div>
+
+            <h1 class="fade-up fade-up-2 text-5xl lg:text-6xl font-extrabold leading-tight mb-6 text-ku-dark">
+                Empowering <br/>
+                <span class="text-primary">Campus Attendance</span>
+            </h1>
+
+            <p class="fade-up fade-up-3 text-lg mb-8 max-w-lg leading-relaxed text-slate-600">
+                Streamline student management and automate attendance tracking with our
+                advanced digital platform designed for modern education.
+            </p>
+
+            <div class="fade-up fade-up-4 flex flex-col sm:flex-row gap-4">
+                <a href="#features"
+                   class="inline-flex items-center justify-center gap-2 bg-primary text-white
+                          px-8 py-4 rounded-xl font-bold text-base hover:bg-orange-600
+                          transition-colors cta-shadow">
+                    <span class="material-symbols-outlined" style="font-size:20px;">explore</span>
+                    Explore Features
+                </a>
+                <a href="#portal"
+                   class="inline-flex items-center justify-center gap-2 bg-white text-ku-dark
+                          border-2 border-slate-200 px-8 py-4 rounded-xl font-bold text-base
+                          hover:border-primary hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined" style="font-size:20px;">login</span>
+                    Access Portal
+                </a>
+            </div>
+
+            <!-- Mini stats -->
+            <div class="fade-up fade-up-4 flex flex-wrap gap-6 mt-10">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary" style="font-size:18px;">groups</span>
+                    </div>
+                    <div>
+                        <p class="text-lg font-extrabold text-ku-dark leading-none">5,000+</p>
+                        <p class="text-[11px] text-slate-500 font-medium">Students</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-ku-blue/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-ku-blue" style="font-size:18px;">school</span>
+                    </div>
+                    <div>
+                        <p class="text-lg font-extrabold text-ku-dark leading-none">50+</p>
+                        <p class="text-[11px] text-slate-500 font-medium">Institutions</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-emerald-600" style="font-size:18px;">verified</span>
+                    </div>
+                    <div>
+                        <p class="text-lg font-extrabold text-ku-dark leading-none">99.9%</p>
+                        <p class="text-[11px] text-slate-500 font-medium">Uptime</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right mockup -->
+        <div class="relative lg:h-[500px] fade-up fade-up-3">
+            <div class="relative z-10 bg-white rounded-2xl shadow-2xl p-4 lg:rotate-2 border border-slate-100">
+                <img alt="KU Aspire Dashboard Interface"
+                     class="rounded-xl shadow-sm border border-slate-100 w-full h-auto"
+                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxtujrGw_ZWRHho77xzqXs3yfra01sxRb2t6zi2GwJoW8sE9ez1sCtHv56oTUwt6J4rAhSJ8aXejrIxrIimvMrRdaRMKpH4ZsDgngxVlvjt05u1Zfu3QdVKh3Y0XpoAr3hbF2s72gaZzijhOP8-JsgJbUrjU8l3TdlLh59elh3qmEIFh4x3JkVa-ZUE4c9UmAxeGq6TOLap2K8xoQbS2c7l3XHOcyKB2eSk430vPytw4ouz_PSIKT2I0EaME0wT-tmVabbwVk1Pck"/>
+            </div>
+            <!-- Floating badge -->
+            <div class="absolute -bottom-4 -left-4 z-20 bg-white rounded-2xl shadow-xl border border-slate-100 px-4 py-3
+                        flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-green-500" style="font-size:22px;">how_to_reg</span>
+                </div>
+                <div>
+                    <p class="text-xs font-extrabold text-slate-800">Attendance Marked</p>
+                    <p class="text-[11px] text-slate-400">Just now · 32 students</p>
+                </div>
+            </div>
+            <div class="absolute top-0 right-0 w-48 h-48 bg-primary opacity-10 rounded-full -mr-10 -mt-10 blur-3xl pointer-events-none"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════ PORTAL ACCESS ══════ -->
+<section class="py-24 bg-white" id="portal">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-14">
+            <span class="inline-block bg-primary/10 text-primary text-xs font-extrabold uppercase
+                         tracking-widest px-3 py-1 rounded-full mb-3">Portal Access</span>
+            <h2 class="text-3xl lg:text-5xl font-extrabold text-ku-dark mb-4">Unified Portal Access</h2>
+            <p class="max-w-xl mx-auto text-slate-500">
+                Access your personalised dashboard based on your role within the institution.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+
+            <!-- Teacher -->
+            <div class="card-hover bg-white border border-slate-100 rounded-3xl p-8 shadow-lg
+                        flex flex-col items-center text-center">
+                <div class="w-20 h-20 bg-ku-blue/10 text-ku-blue rounded-2xl flex items-center justify-center mb-6">
+                    <span class="material-symbols-outlined" style="font-size:38px;">menu_book</span>
+                </div>
+                <h3 class="text-2xl font-extrabold mb-2 text-ku-dark">Faculty Login</h3>
+                <p class="mb-8 text-slate-500 text-sm leading-relaxed">
+                    Mark attendance, manage course rosters, and monitor student progress effortlessly.
+                </p>
+                <a href="/login/teacher/"
+                   class="w-full inline-flex items-center justify-center gap-2 bg-ku-blue text-white
+                          py-3.5 rounded-xl font-bold hover:opacity-90 transition-colors shadow-md">
+                    <span class="material-symbols-outlined" style="font-size:18px;">login</span>
+                    Teacher Login
+                </a>
+            </div>
+
+            <!-- Student — centre card, elevated -->
+            <div class="card-hover bg-gradient-to-br from-ku-dark to-ku-blue rounded-3xl p-8 shadow-2xl
+                        flex flex-col items-center text-center text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full -mr-8 -mt-8 blur-2xl pointer-events-none"></div>
+                <div class="w-20 h-20 bg-primary/20 text-primary rounded-2xl flex items-center
+                            justify-center mb-6 relative z-10">
+                    <span class="material-symbols-outlined text-white" style="font-size:38px;">school</span>
+                </div>
+                <div class="absolute top-4 right-4">
+                    <span class="text-[10px] bg-primary text-white font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wide">Popular</span>
+                </div>
+                <h3 class="text-2xl font-extrabold mb-2 relative z-10">Student Login</h3>
+                <p class="mb-8 text-white/70 text-sm leading-relaxed relative z-10">
+                    Track your attendance records, view subject-wise stats, and monitor your daily schedule.
+                </p>
+                <a href="/login/student/"
+                   class="w-full inline-flex items-center justify-center gap-2 bg-primary text-white
+                          py-3.5 rounded-xl font-bold hover:bg-orange-600 transition-colors shadow-md relative z-10 cta-shadow">
+                    <span class="material-symbols-outlined" style="font-size:18px;">login</span>
+                    Student Login
+                </a>
+            </div>
+
+            <!-- Admin -->
+            <div class="card-hover bg-white border border-slate-100 rounded-3xl p-8 shadow-lg
+                        flex flex-col items-center text-center">
+                <div class="w-20 h-20 bg-slate-100 text-slate-600 rounded-2xl flex items-center justify-center mb-6">
+                    <span class="material-symbols-outlined" style="font-size:38px;">admin_panel_settings</span>
+                </div>
+                <h3 class="text-2xl font-extrabold mb-2 text-ku-dark">Admin Login</h3>
+                <p class="mb-8 text-slate-500 text-sm leading-relaxed">
+                    Full campus oversight, user management, programme setup, and institutional reporting.
+                </p>
+                <a href="/login/admin/"
+                   class="w-full inline-flex items-center justify-center gap-2 bg-ku-dark text-white
+                          py-3.5 rounded-xl font-bold hover:bg-slate-800 transition-colors shadow-md">
+                    <span class="material-symbols-outlined" style="font-size:18px;">login</span>
+                    Admin Login
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══════ FEATURES ══════ -->
+<section class="py-24 bg-slate-50" id="features">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-14">
+            <span class="inline-block bg-primary/10 text-primary text-xs font-extrabold uppercase
+                         tracking-widest px-3 py-1 rounded-full mb-3">Features</span>
+            <h2 class="text-3xl lg:text-5xl font-extrabold text-ku-dark mt-2">Powerful Capabilities</h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+            <div class="bg-white p-7 rounded-2xl shadow-sm border border-slate-100 hover:border-primary/30
+                        hover:shadow-md transition-all">
+                <div class="w-12 h-12 bg-primary/10 text-primary rounded-xl flex items-center justify-center mb-5">
+                    <span class="material-symbols-outlined" style="font-size:24px;">bar_chart</span>
+                </div>
+                <h4 class="text-lg font-extrabold mb-2 text-ku-dark">Real-time Analytics</h4>
+                <p class="text-sm text-slate-500 leading-relaxed">
+                    Instantly visualise attendance trends with interactive graphs and live data updates.
+                </p>
+            </div>
+
+            <div class="bg-white p-7 rounded-2xl shadow-sm border border-slate-100 hover:border-primary/30
+                        hover:shadow-md transition-all">
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center mb-5">
+                    <span class="material-symbols-outlined" style="font-size:24px;">manage_accounts</span>
+                </div>
+                <h4 class="text-lg font-extrabold mb-2 text-ku-dark">Easy Management</h4>
+                <p class="text-sm text-slate-500 leading-relaxed">
+                    Centralised database for all student records, accessible anytime from any device.
+                </p>
+            </div>
+
+            <div class="bg-white p-7 rounded-2xl shadow-sm border border-slate-100 hover:border-primary/30
+                        hover:shadow-md transition-all">
+                <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mb-5">
+                    <span class="material-symbols-outlined" style="font-size:24px;">shield</span>
+                </div>
+                <h4 class="text-lg font-extrabold mb-2 text-ku-dark">Secure Data</h4>
+                <p class="text-sm text-slate-500 leading-relaxed">
+                    Enterprise-grade security ensuring all sensitive student information remains private.
+                </p>
+            </div>
+
+            <div class="bg-white p-7 rounded-2xl shadow-sm border border-slate-100 hover:border-primary/30
+                        hover:shadow-md transition-all">
+                <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center mb-5">
+                    <span class="material-symbols-outlined" style="font-size:24px;">notifications_active</span>
+                </div>
+                <h4 class="text-lg font-extrabold mb-2 text-ku-dark">Smart Alerts</h4>
+                <p class="text-sm text-slate-500 leading-relaxed">
+                    Automated notifications for low attendance, upcoming exams, or important notices.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══════ CTA BANNER ══════ -->
+<section class="py-20 px-4 md:px-10">
+    <div class="max-w-7xl mx-auto">
+        <div class="bg-gradient-to-r from-ku-dark to-ku-blue rounded-3xl p-12 lg:p-20
+                    text-center relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 w-72 h-72 bg-white/5 rounded-full -ml-16 -mb-16 blur-3xl pointer-events-none"></div>
+            <div class="relative z-10">
+                <h2 class="text-3xl lg:text-5xl font-extrabold text-white mb-4">
+                    Optimise Your <span class="text-primary">Campus Today</span>
+                </h2>
+                <p class="text-white/60 text-base mb-10 max-w-xl mx-auto">
+                    Join thousands of educators who have already transformed their classroom
+                    management experience with KU Aspire.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#portal"
+                       class="inline-flex items-center justify-center gap-2 bg-primary text-white
+                              px-8 py-4 rounded-xl font-bold text-base hover:bg-orange-600
+                              transition-colors cta-shadow">
+                        <span class="material-symbols-outlined" style="font-size:20px;">rocket_launch</span>
+                        Get Started Now
+                    </a>
+                    <a href="#features"
+                       class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20
+                              text-white px-8 py-4 rounded-xl font-bold text-base transition-colors">
+                        <span class="material-symbols-outlined" style="font-size:20px;">explore</span>
+                        Learn More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════ FOOTER ══════ -->
+<footer class="bg-ku-dark text-slate-400 pt-16 pb-8 px-4 md:px-10 border-t border-white/5" id="footer">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-10 mb-12">
+
+            <!-- Brand -->
+            <div class="col-span-2 lg:col-span-2">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="bg-primary p-1.5 rounded-lg">
+                        <span class="material-symbols-outlined text-white" style="font-size:20px;">school</span>
+                    </div>
+                    <span class="text-white font-bold text-lg tracking-tight">KU Aspire</span>
+                </div>
+                <p class="text-sm leading-relaxed mb-6 max-w-xs text-slate-400">
+                    Setting the new standard in digital educational infrastructure and student engagement.
+                </p>
+                <!-- Social -->
+                <div class="flex gap-3">
+                    <a href="#" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center
+                                       hover:bg-primary transition-colors text-white/60 hover:text-white">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center
+                                       hover:bg-primary transition-colors text-white/60 hover:text-white">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <h5 class="font-extrabold text-white text-sm mb-5 uppercase tracking-widest">Platform</h5>
+                <ul class="space-y-3 text-sm">
+                    <li><a href="#" class="hover:text-primary transition-colors">Digital Attendance</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Analytics Portal</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Teacher Tools</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Student App</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h5 class="font-extrabold text-white text-sm mb-5 uppercase tracking-widest">Support</h5>
+                <ul class="space-y-3 text-sm">
+                    <li><a href="#" class="hover:text-primary transition-colors">Help Center</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">API Docs</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Status</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h5 class="font-extrabold text-white text-sm mb-5 uppercase tracking-widest">Legal</h5>
+                <ul class="space-y-3 text-sm">
+                    <li><a href="#" class="hover:text-primary transition-colors">Privacy Policy</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Terms of Service</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Security</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Cookies</a></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between
+                    items-center gap-3 text-xs text-slate-500">
+            <p>© 2026 KU Aspire Platform. All rights reserved.</p>
+            <p class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined" style="font-size:14px;">language</span>
+                English (US)
+            </p>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
